@@ -1,0 +1,258 @@
+import {organize, summarize, compare} from "./organize.js";
+
+const $ = id => document.getElementById(id);
+const local = ["localhost","127.0.0.1"].includes(location.hostname) && location.pathname === "/studio/";
+const labels = {lessons:"课程库", tracks:"编程路线", problems:"算法题库"};
+const store = "llm-tutor:studio:1:" + (local ? read("tutor_learner") || "default" : "visitor");
+let library, current, mode = "lessons", tab, imports = [], progress = {}, drafts = new Map();
+function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+try { progress = JSON.parse(read(store)) || {}; } catch {}
+function save() {
+  try { localStorage.setItem(store, JSON.stringify(progress)); }
+  catch { $("status").textContent = "浏览器禁止存储，本次进度仅在当前页面有效。"; }
+}
+function el(tag, text, parent, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+function button(text, action, parent, cls = "plain") {
+  const b = el("button", text, parent, cls);
+  b.onclick = action;
+  return b;
+}
+function display(text, parent) {
+  if (text.length > 40000) { el("pre",text,parent); return; }
+  for (const [index,part] of text.split("```").entries()) {
+    if (index % 2) { el("pre",part.replace(/^[\w+.-]*\n/,"").trimEnd(),parent); continue; }
+    for (const block of part.trim().split(/\n\s*\n|\n(?=#{1,4} )|(?<=^#{1,4} [^\n]{1,180})\n/m)) {
+      if (!block) continue;
+      const box = el(/^#{1,4} /.test(block) ? "h3" : "p", null, parent);
+      for (const s of block.replace(/^#+ +/,"").split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+        if (s.startsWith("**")) el("b",s.slice(2,-2),box);
+        else if (s.startsWith("`")) el("code",s.slice(1,-1),box);
+        else box.append(s);
+      }
+    }
+  }
+}
+function list() {
+  const q = $("search").value.toLowerCase().trim();
+  const nav = $("list");
+  nav.replaceChildren();
+  const rows = mode === "lessons" ? [...imports,...library.lessons] : library[mode];
+  const matches = rows.filter(d => [d.title,...(d.tags||[]),d.goal].join(" ").toLowerCase().includes(q));
+  $("count").textContent = matches.length + " / " + rows.length;
+  $("collection").textContent = labels[mode];
+  for (const d of matches) {
+    const b = button("", () => choose(d),nav);
+    b.setAttribute("aria-current", String(d===current));
+    const num = String(library[mode].indexOf(d)+1).padStart(2,"0");
+    el("small",d.imported ? "IN" : progress[d.id] ? "✓" : num,b);
+    el("span",d.title,b);
+    b.title = d.title;
+  }
+  if (!matches.length) el("p","没有匹配项，试试更短的关键词。",nav);
+  for (const b of $("modes").children) b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+}
+function choose(doc, kind = mode, scroll = true) {
+  if (kind !== mode || !$("search").value || !doc.title.toLowerCase().includes($("search").value.toLowerCase())) $("search").value = "";
+  mode = kind;
+  current = doc;
+  tab = mode==="tracks" ? "阶段计划" : mode==="problems" ? "动手练习" : "提纲笔记";
+  list();
+  render();
+  if (scroll && innerWidth < 800) $("meta").scrollIntoView({block:"start"});
+}
+function reveal(parent,label,body) {
+  const d = el("details",null,parent);
+  el("summary",label,d);
+  display(body,d);
+}
+function related(d, parent) {
+  const text = [d.title,d.body?.slice(0,3000),d.goal].join(" ").toLowerCase();
+  const scores = [...library.lessons,...library.problems].filter(x=>x!==d).map(x=>({
+    x,score:x.tags.filter(t=>text.includes(t.toLowerCase())).length
+  })).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,3);
+  if (!scores.length) return;
+  el("h3","相关课程与练习",parent);
+  for (const {x} of scores) button(x.title+" →",()=>choose(x,x.signature?"problems":"lessons"),parent,"link");
+}
+function predict(d, parent) {
+  const panel = el("section", null, parent, "task");
+  el("h3", "预测输出", panel);
+  let index = 0;
+  const question = el("pre", null, panel);
+  const input = el("input", null, panel);
+  input.placeholder = "输入 JSON，如 3、true 或 [0,1]";
+  input.setAttribute("aria-label", "预测输出");
+  const result = el("p", "", panel);
+  result.setAttribute("role", "status");
+  function draw(){
+    question.textContent = "用例 " + (index+1) + " / " + d.tests.length + "\n" +
+      d.signature.split("(")[0].slice(4) + "(" + d.tests[index].args.map(a=>JSON.stringify(a)).join(", ") + ")";
+    input.value = result.textContent = "";
+  }
+  function check(){
+    try {
+      const value = JSON.parse(input.value);
+      result.textContent = compare(value,d.tests[index].expected,d.match) ? "回答正确" : "还差一点，再推演一次。";
+    } catch { result.textContent = "请使用 JSON 格式，布尔值用 true 或 false。"; }
+  }
+  input.onkeydown = e => { if(e.key==="Enter") check(); };
+  button("核对答案",check,panel,"primary");
+  button("查看结果",()=>result.textContent=JSON.stringify(d.tests[index].expected),panel);
+  button("下一例 →",()=>{ index=(index+1)%d.tests.length;draw(); },panel);
+  draw();
+}
+
+function exercise(ex, i, parent) {
+  const card = el("section",null,parent,"task");
+  el("small","练习 " + (i+1),card);
+  display(ex.prompt,card);
+  if(current.signature) predict(current,card);
+  const editor = el("textarea",null,card);
+  editor.rows = 7;
+  editor.spellcheck = false;
+  editor.setAttribute("aria-label","练习 "+(i+1)+" 作答");
+  editor.placeholder = "写下思路或代码，展开提示与参考内容自行核对。";
+  editor.value = drafts.get(ex) ?? ex.starter ?? "";
+  editor.oninput = () => drafts.set(ex,editor.value);
+  el("small","草稿仅保留在当前页面 · 不执行代码",card);
+  (ex.hints || []).forEach((hint,j)=>reveal(card,"提示 "+(j+1),hint));
+  if (ex.solution) reveal(card, ex.output ? "预期输出" : ex.recall ? "对照原文" : "参考答案", ex.solution);
+}
+function roadmap(d, parent) {
+  el("p",d.goal,parent);
+  for (const [stage,topics] of Object.entries(d.stages)) {
+    el("h3",stage,parent);
+    topics.forEach((topic,i)=>{
+      const label = el("label",null,parent,"check");
+      const input = el("input",null,label);
+      const key = d.id + ":" + stage + ":" + i;
+      input.type = "checkbox";
+      input.checked = !!progress[key];
+      input.onchange = () => { progress[key] = input.checked; save(); };
+      label.append(topic);
+    });
+  }
+  el("h3","实战 · " + d.capstone.name,parent);
+  el("p",d.capstone.desc,parent);
+  related(d,parent);
+}
+function render() {
+  const d = current, box = $("content");
+  $("meta").textContent = d.imported ? "导入资料  /  仅当前页面" : d.minutes ?
+    d.track.toUpperCase()+"   /   预计 "+d.minutes+" 分钟" : d.difficulty || "LEARN AGENT   /   编程路线";
+  $("title").textContent = d.title;
+  $("status").textContent = "";
+  $("tabs").replaceChildren();
+  box.replaceChildren();
+  const tabs = mode === "tracks" ? ["阶段计划"] : mode === "problems" ? ["动手练习"] :
+    ["提纲笔记","完整讲义","动手练习 · "+d.exercises.length];
+  for (const name of tabs) {
+    const b = button(name,()=>{tab=name;render();},$("tabs"));
+    b.setAttribute("aria-pressed",String(name===tab));
+  }
+  if (tab==="提纲笔记") {
+    const parts = summarize(d.body);
+    if (!parts.length) el("p","本章只包含练习，请切换到动手练习。",box);
+    if (parts.length===80) el("p","提纲最多显示 80 段，完整内容请查看讲义。",box);
+    for (const [i,p] of parts.entries()) {
+      const item = el("section",null,box,"note");
+      el("small",String(i+1).padStart(2,"0"),item);
+      const body = el("div",null,item);
+      el("h3",p.title,body);
+      display(p.summary,body);
+      if (p.body!==p.summary) reveal(body,"展开原文",p.body);
+    }
+    related(d,box);
+  } else if (tab==="阶段计划") roadmap(d,box);
+  else if (tab==="完整讲义") display(d.body,box);
+  else d.exercises.forEach((ex,i)=>exercise(ex,i,box));
+  if (d.ai) {
+    el("h3","导师补充 · "+d.ai.concept,box);
+    el("blockquote",d.ai.evidence,box);
+    exercise(d.extra,d.exercises.length,box);
+  }
+  const foot = el("footer",null,box);
+  if (!d.imported) button(progress[d.id] ? "✓ 已完成 · 撤销" : "标记完成",()=>{
+    progress[d.id]=!progress[d.id]; save(); list(); render();
+  },foot,"primary");
+  if (local && !d.imported && mode!=="tracks") {
+    const a = el("a",mode==="lessons"?"进入导师课堂 →":"本机判题 →",foot);
+    a.href = "/?"+(mode==="lessons"?"lesson":"problem")+"="+encodeURIComponent(d.id);
+    a.target = "_blank"; a.rel = "noopener";
+  }
+  if (local && d.body?.length>=12 && !d.ai) {
+    const b = button(d.busy?"审校中…":"三位导师协作出题",()=>analyze(d),foot);
+    b.disabled=!!d.busy;
+  }
+  if (d.imported) button("移除本次导入",()=>{discardImports(); $("search").value=""; choose(library.lessons[0]);},foot);
+}
+async function analyze(d) {
+  if (!confirm("将讲义前 12000 字发送到本机服务配置的模型，可能包含外部供应商。是否继续？")) return;
+  d.busy=true; render();
+  let message;
+  try {
+    const headers={"Content-Type":"application/json"};
+    const token=read("tutor_token");
+    if(token) headers["X-Access-Token"]=token;
+    const res=await fetch("/api/studio/analyze",{method:"POST",headers,body:JSON.stringify({text:d.body.slice(0,12000)})});
+    if (!res.ok) throw Error(res.status===401?"请先回到本机主页登录。":"模型不可用或审校未通过。原笔记和练习已保留。");
+    d.ai=await res.json();
+    d.extra={prompt:d.ai.task,hints:[d.ai.hint],solution:d.ai.answer};
+    message="已生成一道练习，见本页末尾。";
+  } catch(e) { message=e.message; }
+  finally { d.busy=false; if(current===d){render();$("status").textContent=message;} }
+}
+function download() {
+  const d=current;
+  const lines=[d.title,d.body || d.goal];
+  for(const [name,items] of Object.entries(d.stages||{})) lines.push(name,...items);
+  if(d.capstone) lines.push(d.capstone.name,d.capstone.desc);
+  if(d.ai) lines.push(d.ai.concept,d.ai.evidence);
+  for(const e of [...(d.exercises||[]),...(d.extra?[d.extra]:[])])
+    lines.push(e.prompt,drafts.get(e) ?? e.starter,...(e.hints||[]),e.solution);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.filter(Boolean).join("\n\n")],{type:"text/plain;charset=utf-8"}));
+  a.download="study-notes.txt"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function discardImports(){
+  for(const d of imports){
+    for(const e of d.exercises) drafts.delete(e);
+    if(d.extra) drafts.delete(d.extra);
+  }
+  imports=[];
+}
+async function start(){
+  const res=await fetch("./catalog.json");
+  if(!res.ok) throw Error();
+  library=await res.json();
+  for(const d of library.tracks){ d.title=d.name; d.id="track:"+d.name; }
+  for(const d of library.problems) d.exercises=[{prompt:d.description,starter:d.signature+"\n    ",hints:d.hints}];
+  if(local){ $("edition").href="/"; $("edition").textContent="返回学习助手"; }
+  for(const b of $("modes").children) b.onclick=()=>choose(library[b.dataset.mode][0],b.dataset.mode,false);
+  $("search").oninput=list;
+  $("clear").onclick=()=>{ if(confirm("清除当前档案在研习室的完成记录？")){progress={};save();list();render();} };
+  $("export").disabled=false; $("export").onclick=download;
+  $("import").onclick=()=>$("importer").showModal();
+  $("close").onclick=()=>$("importer").close();
+  $("source").oninput=()=>{$("file").value="";};
+  $("file").onchange=()=>{$("source").value="";};
+  $("organize").onclick=async()=>{
+    try{
+      const file=$("file").files[0];
+      if(file?.size>4194304) throw Error("文件超过 4 MB，请按章节拆分。");
+      const docs=organize(file?await file.text():$("source").value,file?.name);
+      discardImports();
+      imports=docs;
+      $("search").value=""; $("importer").close(); choose(imports[0],"lessons");
+    } catch(e){$("error").textContent=e.message;}
+  };
+  $("importer").onclose=()=>{$("file").value="";$("source").value="";$("error").textContent="";};
+  choose(library.lessons[1],"lessons",false);
+}
+start().catch(()=>{$("title").textContent="课程加载失败，请刷新重试。";});
