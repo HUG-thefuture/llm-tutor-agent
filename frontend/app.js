@@ -495,5 +495,18 @@ $("kb-reindex").onclick = async () => {
 fillLearner();
 $("learner-sel").onchange = (e) => switchLearner(e.target.value);
 loadHealth();
-loadLessons();
-loadProblems();
+const selected = new URLSearchParams(location.search);
+loadLessons().then(() => {
+  const id = selected.get("lesson");
+  if (lessonsCache.some(l => l.id === id)) {
+    document.querySelector('[data-tab="learn"]').click();
+    return openLesson(id);
+  }
+}).catch(e => $("lesson-count").textContent = e.message);
+loadProblems().then(() => {
+  const id = selected.get("problem");
+  if (problemsCache.some(p => p.id === id)) {
+    document.querySelector('[data-tab="lc"]').click();
+    return openProblem(id);
+  }
+}).catch(e => $("lc-list").textContent = e.message);

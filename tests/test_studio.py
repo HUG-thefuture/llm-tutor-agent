@@ -1,0 +1,51 @@
+import asyncio
+import json
+from concurrent.futures import ThreadPoolExecutor
+
+from backend.core import memory
+from backend.core.llm import LLMError
+from backend.tutors.studio import analyze
+from tools.build_studio import DEST, catalog
+
+TEXT = "字典可以保存键值对，按键查找对应的值。"
+NOTE = dict(concept="字典", evidence="字典可以保存键值对")
+TASK = dict(task="建立一个空字典", hint="花括号", answer="d = {}")
+
+
+def test_studio_workflow(client, mock_llm, monkeypatch):
+    mock_llm.json_script = [NOTE, TASK, {"approved": True}]
+    monkeypatch.setattr(client.app.state, "llm", mock_llm)
+    res = client.post("/api/studio/analyze", json={"text": TEXT})
+    assert res.json() == {**NOTE, **TASK}
+    assert NOTE["concept"] in mock_llm.json_calls[1][-1]["content"]
+    assert TASK["answer"] in mock_llm.json_calls[2][-1]["content"]
+    assert client.post("/api/studio/analyze", json={"text": " "}).status_code == 422
+
+
+def test_studio_rejects_unverified_outputs(mock_llm):
+    for script in [[dict(NOTE, evidence="无来源依据")], [NOTE, TASK, {"approved": False}],
+                   [NOTE, TASK, {"approved": "false"}], [None], [LLMError("internal")]]:
+        mock_llm.json_script = script
+        assert asyncio.run(analyze(mock_llm, TEXT)) is None
+
+
+def test_origin_gate(client):
+    assert client.get("/api/lessons", headers={"Origin": "https://example.invalid"}).status_code == 403
+    assert client.get("/api/lessons", headers={"Origin": "http://testserver"}).status_code == 200
+    assert client.get("/studio/").status_code == 200
+
+
+def test_concurrent_progress(tmp_path, monkeypatch):
+    monkeypatch.setattr(memory, "PROGRESS_DIR", tmp_path)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        list(pool.map(lambda n: memory.update("studio", lambda d: d["review_queue"].append(n)), range(30)))
+    assert sorted(memory.load("studio")["review_queue"]) == list(range(30))
+
+
+def test_public_catalog():
+    built = json.loads((DEST / "catalog.json").read_text(encoding="utf8"))
+    tracks = built.pop("tracks")
+    assert len(tracks) == 15
+    assert built == catalog()
+    assert {e["id"] for e in built["lessons"][1]["exercises"]} == {"py-1", "py-2"}
+    assert all("reference" not in p for p in built["problems"])

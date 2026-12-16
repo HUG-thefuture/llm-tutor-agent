@@ -97,7 +97,8 @@ asyncio.run(ask("你好"))
         return rows
 - id: py-2
   type: code
-  prompt: 用 async + httpx 写一个 `ask_all(prompts: list[str]) -> list[str]`，并发调用本机 Ollama
+  prompt: >-
+    用 async + httpx 写一个 `ask_all(prompts: list[str]) -> list[str]`，并发调用本机 Ollama
     （http://127.0.0.1:11434/api/chat），任一失败返回空字符串且不影响其他。
   starter: |
     import asyncio, httpx

@@ -5,7 +5,11 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-green)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-一个**可运行的 LLM 应用开发学习平台**：20 门中文课程（环境→Python→LLM API→Prompt→LangChain/LangGraph→RAG→Agent→FastAPI 全栈→部署→测试质量）+
+[打开在线研习室](https://hug-thefuture.github.io/llm-tutor-agent/) · [下载本地版](https://github.com/HUG-thefuture/llm-tutor-agent/releases/latest) · [整合说明与审查记录](docs/STUDIO.md)
+
+**v1.2.0** 新增学习工作台。点击「整理资料」导入 CourseAgent 章节、learn-agent 练习或字幕，复习提纲后进入实操。也可以从 15 条编程路线选一个方向，或用 12 道算法题练习预测输出。本地启动后打开 [/studio/](http://127.0.0.1:8787/studio/)，可选用三位模型导师协作出题。
+
+一个**可运行的 LLM 应用开发学习平台**：21 讲中文课程（环境→Python→LLM API→Prompt→LangChain/LangGraph→RAG→Agent→FastAPI 全栈→部署→测试质量）+
 力扣题库练习 + 自主开发任务，由多 provider 大模型驱动，检索与判题全部本地化。
 
 > 设计取向：**教学与工程同构**——`backend/core/rag.py` 既是在用的知识库，也是一份"可运行的 RAG 教材"
@@ -23,8 +27,8 @@
 - **多 provider 降级**：DeepSeek / 智谱 / 百炼 OpenAI 兼容接口按配置自动降级；只有本地 Ollama 也能完整运行；
   `DEMO_MODE=1` 时注入演示 provider（知识库摘录式回答），**零模型零 Key 也能完整体验**
 - **AST 沙箱判题**：力扣题解子进程运行 + 内置用例判定，无需在线判题服务
-- **完整 API 面**：22 个端点覆盖 对话（流式/非流式）/ 课程学习 / 力扣（运行/提示/复盘/讲解）/ 开发任务 / 知识库重建上传 / 配置自检
-- **可选访问令牌**：`app.access_token` 或环境变量 `LLM_TUTOR_TOKEN` 非空即对 `/api/*` 开启鉴权，公网部署安全底线
+- **完整 API 面**：23 个端点覆盖 对话（流式/非流式）/ 课程学习 / 力扣（运行/提示/复盘/讲解）/ 开发任务 / 知识库重建上传 / 配置自检
+- **可选访问令牌**：`app.access_token` 或环境变量 `LLM_TUTOR_TOKEN` 非空即对 `/api/*` 开启鉴权
 - **多学员档案**：前端可切换 learner_id，课程进度 / 力扣战绩 / 错题本按学员隔离
 - **前后端一体**：FastAPI + 原生 JS 前端单页，`start.bat` 双击即用
 
@@ -73,16 +77,11 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8787
 提供 7 个工具：`search_knowledge`（混合检索）/ `list_courses` / `get_course` /
 `list_problems` / `judge_code`（本地沙箱判题）/ `get_progress` / `chat`（RAG 对话）。
 
-### 公网部署要点
+### 在线与本地边界
 
-```bash
-# 演示模式：无任何模型 Key 也能完整体验（回答为知识库摘录）
-DEMO_MODE=1 python -m uvicorn backend.main:app --host 0.0.0.0 --port 8787
-# 加访问令牌：/api/* 需要 X-Access-Token（或 Authorization: Bearer / ?token=）
-LLM_TUTOR_TOKEN=你的令牌 python -m uvicorn backend.main:app --host 0.0.0.0 --port 8787
-```
+在线版只发布 [研习室](https://hug-thefuture.github.io/llm-tutor-agent/) 静态资源。课程整理在浏览器完成，作答和导入资料在刷新后清除，完成状态保存在当前浏览器。共享设备用完后请清除本机进度。
 
-也可在 `config.yaml` 的 `app:` 下配置 `demo_mode: true` / `access_token: "..."`。
+本地版请绑定 `127.0.0.1`。开发工作流能写文件并运行测试，判题器会启动子进程。访问令牌和演示模式无法隔离不可信代码，请勿把这些 API 暴露到公网。可设置 `LLM_TUTOR_TOKEN` 并使用请求头 `X-Access-Token`。
 
 ## 架构
 
@@ -119,7 +118,7 @@ flowchart LR
 ## 测试与评估
 
 ```bash
-python -m pytest -q                       # 59 项测试：单元/回归门/MCP 子进程/鉴权/流式
+python -m pytest -q                       # 回归测试：单元/回归门/MCP 子进程/鉴权/流式
 python evals/eval_retrieval.py --save     # 检索质量评估 + 报告落盘
 ```
 
@@ -128,7 +127,7 @@ python evals/eval_retrieval.py --save     # 检索质量评估 + 报告落盘
 ```
 ├── backend/
 │   ├── main.py            # FastAPI 装配 + lifespan 热身 + 可选访问令牌门禁
-│   ├── api/routes.py      # 22 个 REST 端点（含 /api/chat/stream SSE）
+│   ├── api/routes.py      # 23 个 REST 端点（含 /api/chat/stream SSE）
 │   ├── mcp_server.py      # MCP 服务器：stdio JSON-RPC 2.0，零依赖
 │   ├── core/              # rag / llm(流式+demo) / judge / memory / websearch / staticcheck / config
 │   └── tutors/            # curriculum 课程装配 / coding 题库 / chat 对话（流式共用 prepare）

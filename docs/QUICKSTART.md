@@ -63,23 +63,16 @@ DEMO_MODE=1 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8787
 echo {"jsonrpc":"2.0","id":1,"method":"initialize","params":{}} | py -3 -m backend.mcp_server
 ```
 
-## 4. 公网部署（含安全底线）
+## 4. 在线与本地边界
 
-```bash
-# 1) 演示模式 + 访问令牌（推荐组合）
-DEMO_MODE=1 LLM_TUTOR_TOKEN=你的令牌 \
-  python -m uvicorn backend.main:app --host 0.0.0.0 --port 8787
-```
+在线版只发布 [研习室](https://hug-thefuture.github.io/llm-tutor-agent/) 静态资源。课程整理在浏览器完成，作答和导入资料在刷新后清除，完成状态保存在当前浏览器。共享设备用完后请清除本机进度。
 
-- `LLM_TUTOR_TOKEN`（或 `config.yaml → app.access_token`）非空时，所有 `/api/*` 需要
-  `X-Access-Token` 头 / `Authorization: Bearer` / `?token=` 之一；前端会自动弹出输入框
-- 演示模式下 LLM 回答为**知识库摘录**并明确标注，配置真实 Key 后自动切回完整模型链
-- Docker 部署模板待补（本仓库暂未提供，课程 19 讲有教学版）
+本地版请绑定 `127.0.0.1`。开发工作流能写文件并运行测试，判题器会启动子进程。访问令牌和演示模式无法隔离不可信代码，请勿把这些 API 暴露到公网。可设置 `LLM_TUTOR_TOKEN` 并使用请求头 `X-Access-Token`。
 
 ## 5. 常用运维
 
 ```bash
-python -m pytest -q            # 59 项测试（含 MCP 子进程、鉴权、流式回归）
+python -m pytest -q            # 回归测试（含 MCP 子进程、鉴权、流式回归）
 python evals/eval_retrieval.py --save   # 检索质量评估（hit@k / MRR）
 ```
 

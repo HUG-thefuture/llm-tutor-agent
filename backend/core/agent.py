@@ -41,7 +41,7 @@ def _safe_join(root: Path, relpath: str) -> Optional[Path]:
     if ".." in relpath.split("/") or not relpath or re.match(r"^[a-zA-Z]:", relpath):
         return None
     p = (root / relpath).resolve()
-    return p if str(p).startswith(str(root.resolve())) else None
+    return p if p.is_relative_to(root.resolve()) else None
 
 
 def _slug(text: str) -> str:

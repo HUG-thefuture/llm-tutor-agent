@@ -52,7 +52,7 @@ def _parse_exercises(body: str, lesson_id: str) -> list[Exercise]:
         return out
     tail = body.split("## 练习", 1)[1]
     import re
-    for m in re.finditer(r"```yaml\s*\n(.*?)```", tail, re.S):
+    for m in re.finditer(r"^```yaml[ \t]*\n(.*?)^```[ \t]*$", tail, re.S | re.M):
         try:
             data = yaml.safe_load(m.group(1))
         except Exception:

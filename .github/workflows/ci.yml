@@ -26,3 +26,12 @@ jobs:
       - name: Run tests
         # 单元测试零外部依赖；含 RAG 检索质量回归门（hit@k/MRR 阈值拦截）
         run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Studio regression
+        run: |
+          node --test tests/studio.test.mjs
+          node --check frontend/studio/studio.js
+          python -m tools.build_studio
+          git diff --exit-code -- frontend/studio/catalog.json

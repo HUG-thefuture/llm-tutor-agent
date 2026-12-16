@@ -10,7 +10,7 @@ from typing import Callable
 
 from .config import PROGRESS_DIR
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
 
 _MAX_HISTORY = 60
 
@@ -61,10 +61,11 @@ def save(learner_id: str, data: dict) -> None:
 
 
 def update(learner_id: str, fn: Callable[[dict], None]) -> dict:
-    data = load(learner_id)
-    fn(data)
-    save(learner_id, data)
-    return data
+    with _LOCK:
+        data = load(learner_id)
+        fn(data)
+        save(learner_id, data)
+        return data
 
 
 # ---------- 高层操作 ----------

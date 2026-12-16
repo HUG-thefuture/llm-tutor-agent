@@ -14,9 +14,17 @@ from ..core.llm import LLMError
 from ..schemas import (AnswerReq, ChatReq, DevRunReq, ExplainReq, HintReq,
                        KBUploadReq, PathReq, RunReq, SubmitReq, TeachReq)
 from ..tutors import chat as chat_tutor
-from ..tutors import coding, learning
+from ..tutors import coding, learning, studio
 
 api = APIRouter(prefix="/api")
+
+
+@api.post("/studio/analyze")
+async def studio_analyze(req: studio.Text, request: Request):
+    draft = await studio.analyze(request.app.state.llm, req.text)
+    if not draft:
+        raise HTTPException(503, "模型不可用或审校未通过，已保留原始笔记和练习。")
+    return draft
 
 
 # ---------------- 系统 ----------------
@@ -249,7 +257,7 @@ async def dev_projects():
 async def dev_file(project: str, path: str):
     from ..core.agent import _safe_join
     root = (WORKSPACE_DIR / project).resolve()
-    if not str(root).startswith(str(WORKSPACE_DIR.resolve())):
+    if root.parent != WORKSPACE_DIR.resolve() or root.name != project:
         raise HTTPException(400, "非法项目名")
     target = _safe_join(root, path)
     if target is None or not target.is_file():
