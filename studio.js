@@ -2,7 +2,7 @@ import {organize, summarize, compare} from "./organize.js";
 
 const $ = id => document.getElementById(id);
 const local = ["localhost","127.0.0.1"].includes(location.hostname) && location.pathname === "/studio/";
-const labels = {lessons:"课程库", tracks:"编程路线", problems:"算法题库"};
+const labels = {languages:"编程语言",lessons:"课程库", tracks:"编程路线", problems:"算法题库"};
 const store = "llm-tutor:studio:1:" + (local ? read("tutor_learner") || "default" : "visitor");
 let library, current, mode = "lessons", tab, imports = [], progress = {}, drafts = new Map();
 function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -38,12 +38,16 @@ function display(text, parent) {
     }
   }
 }
+function matchesSearch(d,q) {
+  return [d.title,...(d.tags||[]),d.goal,d.focus,d.topic,d.feature].join(" ").toLowerCase().includes(q);
+}
 function list() {
   const q = $("search").value.toLowerCase().trim();
   const nav = $("list");
   nav.replaceChildren();
   const rows = mode === "lessons" ? [...imports,...library.lessons] : library[mode];
-  const matches = rows.filter(d => [d.title,...(d.tags||[]),d.goal].join(" ").toLowerCase().includes(q));
+  const matches = rows.filter(d => matchesSearch(d,q));
+  if (q) matches.sort((a,b)=>Number(b.title.toLowerCase()===q)-Number(a.title.toLowerCase()===q));
   $("count").textContent = matches.length + " / " + rows.length;
   $("collection").textContent = labels[mode];
   for (const d of matches) {
@@ -58,13 +62,24 @@ function list() {
   for (const b of $("modes").children) b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
 }
 function choose(doc, kind = mode, scroll = true) {
-  if (kind !== mode || !$("search").value || !doc.title.toLowerCase().includes($("search").value.toLowerCase())) $("search").value = "";
+  if (kind !== mode || !matchesSearch(doc,$("search").value.trim().toLowerCase())) $("search").value = "";
+  if (kind === "languages" || location.hash.startsWith("#lang/")) {
+    history.replaceState(null, "", kind === "languages" ? "#lang/"+doc.id : location.pathname + location.search);
+  }
   mode = kind;
   current = doc;
-  tab = mode==="tracks" ? "阶段计划" : mode==="problems" ? "动手练习" : "提纲笔记";
+  tab = mode==="languages" ? "语法对照" : mode==="tracks" ? "阶段计划" : mode==="problems" ? "动手练习" : "提纲笔记";
   list();
+  const active=$("list").querySelector('[aria-current="true"]');
+  if(active) {
+    const nav=$("list");
+    const a=active.getBoundingClientRect(), b=nav.getBoundingClientRect();
+    if(a.top<b.top || a.bottom>b.bottom) nav.scrollTop+=a.top-b.top;
+    if(a.left<b.left || a.right>b.right) nav.scrollLeft+=a.left-b.left;
+  }
   render();
-  if (scroll && innerWidth < 800) $("meta").scrollIntoView({block:"start"});
+  if (scroll && (innerWidth < 800 || $("meta").getBoundingClientRect().top < 0))
+    $("meta").scrollIntoView({block:"start"});
 }
 function reveal(parent,label,body) {
   const d = el("details",null,parent);
@@ -126,6 +141,8 @@ function exercise(ex, i, parent) {
 }
 function roadmap(d, parent) {
   el("p",d.goal,parent);
+  const guide = library.languages.find(x=>x.name===d.name);
+  if (mode==="tracks" && guide) button("查看 "+d.name+" 示例与练习 →",()=>choose(guide,"languages"),parent,"link");
   for (const [stage,topics] of Object.entries(d.stages)) {
     el("h3",stage,parent);
     topics.forEach((topic,i)=>{
@@ -142,21 +159,99 @@ function roadmap(d, parent) {
   el("p",d.capstone.desc,parent);
   related(d,parent);
 }
+let comparison = "javascript";
+function exampleBlock(lang, parent) {
+  const card=el("section",null,parent,"sample");
+  const top=el("div",null,card,"row");
+  el("b",lang.name,top);
+  button("复制代码",async e=>{
+    const b=e.currentTarget;
+    try { await navigator.clipboard.writeText(lang.example); b.textContent="已复制"; }
+    catch { b.textContent="请手动选中复制"; }
+    setTimeout(()=>b.textContent="复制代码",1800);
+  },top);
+  el("pre",lang.example,card);
+  el("h3",lang.topic,card);
+  el("p",lang.explain,card);
+  const run=el("details",null,card);
+  el("summary","本机运行方式",run);
+  el("code",lang.run,run);
+}
+function languagePanel(d,box) {
+  if (tab==="阶段计划") {
+    roadmap(library.tracks.find(t=>t.name===d.name),box);
+    return;
+  }
+  if (tab==="动手练习") {
+    el("h3",d.feature,box);
+    el("p","先读代码，写下输出结果。字符串无需引号。",box);
+    el("pre",d.code,box);
+    const form=el("form",null,box,"answer");
+    const input=el("input",null,form);
+    input.placeholder="预测输出";
+    input.setAttribute("aria-label","预测输出");
+    input.required=true;
+    const result=el("p","",box);
+    result.setAttribute("role","status");
+    el("button","核对答案",form);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const right=input.value.trim()===d.output;
+      result.textContent=right ? "回答正确！"+d.why : "再试一次，或展开下面的解析。";
+    };
+    reveal(box,"查看输出和解析",d.output+"\n"+d.why);
+    el("h3","改写代码",box);
+    el("p",d.task,box);
+    const editor=el("textarea",null,box);
+    editor.rows=Math.max(5,d.code.split("\n").length+1);
+    editor.setAttribute("aria-label","改写代码");
+    editor.spellcheck=false;
+    editor.value=drafts.get(d) ?? d.code;
+    editor.oninput=()=>drafts.set(d,editor.value);
+    el("small","在当前页面保存草稿，代码请在本机运行。",box);
+    const ref=el("details",null,box);
+    el("summary","参考改法与输出",ref);
+    el("pre",d.edit,ref);
+    el("p","预期输出 · "+d.expected,ref);
+    return;
+  }
+  const bar=el("div",null,box,"compare-bar");
+  el("h3","只对正数求和",bar);
+  const label=el("label","对照语言 ",bar);
+  const select=el("select",null,label);
+  const grid=el("div",null,box,"samples");
+  for (const other of library.languages) {
+    if(other!==d) el("option",other.name,select).value=other.id;
+  }
+  select.value=d.id===comparison ? "python" : comparison;
+  function draw(){
+    const other=library.languages.find(x=>x.id===select.value);
+    grid.replaceChildren();
+    exampleBlock(d,grid);
+    exampleBlock(other,grid);
+  }
+  select.onchange=()=>{comparison=select.value;draw();};
+  draw();
+  el("p","共同输出 · 11　　跳过 −2 和 0，保留 4 和 7。",box,"trace");
+  button("下一步 · 练习"+d.feature+" →",()=>{tab="动手练习";render();$("tabs").scrollIntoView();},box,"link");
+}
+
 function render() {
   const d = current, box = $("content");
-  $("meta").textContent = d.imported ? "导入资料  /  仅当前页面" : d.minutes ?
+  $("meta").textContent = mode==="languages" ? "语言实验室   /   "+d.focus : d.imported ? "导入资料  /  仅当前页面" : d.minutes ?
     d.track.toUpperCase()+"   /   预计 "+d.minutes+" 分钟" : d.difficulty || "LEARN AGENT   /   编程路线";
   $("title").textContent = d.title;
   $("status").textContent = "";
   $("tabs").replaceChildren();
   box.replaceChildren();
-  const tabs = mode === "tracks" ? ["阶段计划"] : mode === "problems" ? ["动手练习"] :
+  const tabs = mode === "languages" ? ["语法对照","动手练习","阶段计划"] : mode === "tracks" ? ["阶段计划"] : mode === "problems" ? ["动手练习"] :
     ["提纲笔记","完整讲义","动手练习 · "+d.exercises.length];
   for (const name of tabs) {
     const b = button(name,()=>{tab=name;render();},$("tabs"));
     b.setAttribute("aria-pressed",String(name===tab));
   }
-  if (tab==="提纲笔记") {
+  if (mode==="languages") languagePanel(d,box);
+  else if (tab==="提纲笔记") {
     const parts = summarize(d.body);
     if (!parts.length) el("p","本章只包含练习，请切换到动手练习。",box);
     if (parts.length===80) el("p","提纲最多显示 80 段，完整内容请查看讲义。",box);
@@ -181,7 +276,7 @@ function render() {
   if (!d.imported) button(progress[d.id] ? "✓ 已完成 · 撤销" : "标记完成",()=>{
     progress[d.id]=!progress[d.id]; save(); list(); render();
   },foot,"primary");
-  if (local && !d.imported && mode!=="tracks") {
+  if (local && !d.imported && ["lessons","problems"].includes(mode)) {
     const a = el("a",mode==="lessons"?"进入导师课堂 →":"本机判题 →",foot);
     a.href = "/?"+(mode==="lessons"?"lesson":"problem")+"="+encodeURIComponent(d.id);
     a.target = "_blank"; a.rel = "noopener";
@@ -211,6 +306,12 @@ async function analyze(d) {
 function download() {
   const d=current;
   const lines=[d.title,d.body || d.goal];
+  if (mode==="languages") {
+    const route = library.tracks.find(t=>t.name===d.name);
+    lines.push(d.focus,d.topic,d.example,d.explain,d.run,d.feature,d.code,d.why,d.output,
+      d.task,drafts.get(d) || "",d.edit,d.expected,route.capstone.name,route.capstone.desc);
+    for (const [stage,topics] of Object.entries(route.stages)) lines.push(stage,...topics);
+  }
   for(const [name,items] of Object.entries(d.stages||{})) lines.push(name,...items);
   if(d.capstone) lines.push(d.capstone.name,d.capstone.desc);
   if(d.ai) lines.push(d.ai.concept,d.ai.evidence);
@@ -228,9 +329,10 @@ function discardImports(){
   imports=[];
 }
 async function start(){
-  const res=await fetch("./catalog.json");
+  const res=await fetch("./catalog.json?v=1.3");
   if(!res.ok) throw Error();
   library=await res.json();
+  for(const d of library.languages) d.title=d.name;
   for(const d of library.tracks){ d.title=d.name; d.id="track:"+d.name; }
   for(const d of library.problems) d.exercises=[{prompt:d.description,starter:d.signature+"\n    ",hints:d.hints}];
   if(local){ $("edition").href="/"; $("edition").textContent="返回学习助手"; }
@@ -253,6 +355,8 @@ async function start(){
     } catch(e){$("error").textContent=e.message;}
   };
   $("importer").onclose=()=>{$("file").value="";$("source").value="";$("error").textContent="";};
-  choose(library.lessons[1],"lessons",false);
+  const target=library.languages.find(d=>location.hash==="#lang/"+d.id);
+  if(target) choose(target,"languages",false);
+  else choose(library.lessons[1],"lessons",false);
 }
 start().catch(()=>{$("title").textContent="课程加载失败，请刷新重试。";});
