@@ -1,4 +1,10 @@
-# 研习室 v1.2.0
+# 研习室 v1.3.0
+
+## 语言实验室
+
+打开[语言页](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python)，左侧选择主语言，右侧选择想对照的语言。桌面并排显示，手机上下排列。进入「动手练习」可先预测输出，再按提示修改示例。页面只校验预测值，改写代码请复制到本机运行。阶段计划与「路线」共享勾选状态。
+
+语言内容位于 `data/languages.json`，涵盖 Python、JavaScript、TypeScript、Java、C、C++、C#、Go、Rust、Kotlin、Swift、PHP、Ruby、SQL、Bash、R。原有 15 条路线保留，新增 9 条路线。修改示例后执行 `python -m tools.build_studio`。Linux CI 通过 `tools/check_examples.py` 验证已安装工具链的示例输出，日志列出跳过项。
 
 ## 从资料到练习
 

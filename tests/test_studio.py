@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from backend.core import memory
 from backend.core.llm import LLMError
 from backend.tutors.studio import analyze
-from tools.build_studio import DEST, catalog
+from tools.build_studio import DEST, all_tracks, catalog
 
 TEXT = "字典可以保存键值对，按键查找对应的值。"
 NOTE = dict(concept="字典", evidence="字典可以保存键值对")
@@ -45,7 +45,14 @@ def test_concurrent_progress(tmp_path, monkeypatch):
 def test_public_catalog():
     built = json.loads((DEST / "catalog.json").read_text(encoding="utf8"))
     tracks = built.pop("tracks")
-    assert len(tracks) == 15
+    assert len(tracks) == len({t["name"] for t in tracks}) == 24
+    assert tracks == all_tracks(tracks)
+    guides = built["languages"]
+    assert len({d["id"] for d in guides}) == 16
+    for d in guides:
+        assert d["name"] in {t["name"] for t in tracks}
+        assert all(d[k] for k in ("example", "explain", "code", "why", "output", "expected", "task", "edit"))
+        assert d["output"] != d["expected"]
     assert built == catalog()
     assert {e["id"] for e in built["lessons"][1]["exercises"]} == {"py-1", "py-2"}
     assert all("reference" not in p for p in built["problems"])

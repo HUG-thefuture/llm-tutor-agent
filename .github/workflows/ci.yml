@@ -35,3 +35,15 @@ jobs:
           node --check frontend/studio/studio.js
           python -m tools.build_studio
           git diff --exit-code -- frontend/studio/catalog.json
+
+  language-examples:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check built-in language examples
+        run: python3 -u tools/check_examples.py

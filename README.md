@@ -7,7 +7,9 @@
 
 [打开在线研习室](https://hug-thefuture.github.io/llm-tutor-agent/) · [下载本地版](https://github.com/HUG-thefuture/llm-tutor-agent/releases/latest) · [整合说明与审查记录](docs/STUDIO.md)
 
-**v1.2.0** 新增学习工作台。点击「整理资料」导入 CourseAgent 章节、learn-agent 练习或字幕，复习提纲后进入实操。也可以从 15 条编程路线选一个方向，或用 12 道算法题练习预测输出。本地启动后打开 [/studio/](http://127.0.0.1:8787/studio/)，可选用三位模型导师协作出题。
+**v1.3.0** 新增[语言实验室](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python)。可切换 16 种语言对比同题写法，预测运行结果，再改写代码并核对参考答案。
+
+点击「整理资料」导入 CourseAgent 章节、learn-agent 练习或字幕，复习提纲后进入实操。也可以从 24 条编程路线选一个方向，或用 12 道算法题练习预测输出。本地启动后打开 [/studio/](http://127.0.0.1:8787/studio/)，可选用三位模型导师协作出题。
 
 一个**可运行的 LLM 应用开发学习平台**：21 讲中文课程（环境→Python→LLM API→Prompt→LangChain/LangGraph→RAG→Agent→FastAPI 全栈→部署→测试质量）+
 力扣题库练习 + 自主开发任务，由多 provider 大模型驱动，检索与判题全部本地化。

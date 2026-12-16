@@ -1,4 +1,343 @@
 {
+  "languages": [
+    {
+      "id": "python",
+      "name": "Python",
+      "focus": "数据分析 · 自动化",
+      "tags": [
+        "py",
+        "列表推导",
+        "生成器"
+      ],
+      "run": "python main.py",
+      "topic": "用生成器筛选列表",
+      "explain": "for 逐项取出 x，if 决定哪些值交给 sum。圆括号中的生成器逐个提供数值，不需要额外创建一个列表。",
+      "example": "values = [4, -2, 0, 7]\ntotal = sum(x for x in values if x > 0)\nprint(total)",
+      "feature": "切片步长",
+      "why": "切片的第三个位置是步长。省略起止位置时，负步长会从末尾向前走。",
+      "code": "word = \"code\"\nprint(word[::-1])",
+      "output": "edoc",
+      "task": "步长改成 2，从第一个字符开始隔一个取一个。",
+      "edit": "word[::2]",
+      "expected": "ce"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "focus": "网页交互 · Node.js",
+      "tags": [
+        "js",
+        "前端",
+        "数组"
+      ],
+      "run": "node main.js",
+      "topic": "用 reduce 累加",
+      "explain": "回调接收上一步的总数和当前值。第二个参数 0 是初始值，即使数组为空也能返回 0。",
+      "example": "const values = [4, -2, 0, 7];\nconst total = values.reduce(\n  (sum, x) => x > 0 ? sum + x : sum, 0\n);\nconsole.log(total);",
+      "feature": "数组变换",
+      "why": "map 生成新数组。join 把每个元素转成字符串，再用指定分隔符连起来。",
+      "code": "const xs = [1, 2, 3];\nconsole.log(xs.map(x => x * 2).join(\"-\"));",
+      "output": "2-4-6",
+      "task": "把每个元素加 1，保留原分隔符。",
+      "edit": "x => x + 1",
+      "expected": "2-3-4"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "focus": "类型安全 · 前端工程",
+      "tags": [
+        "ts",
+        "类型",
+        "前端"
+      ],
+      "run": "tsc --strict main.ts && node main.js",
+      "topic": "给参数和返回值标注类型",
+      "explain": "readonly number[] 允许读取数值，但禁止通过这个参数修改数组。冒号后的 number 约束返回值。",
+      "example": "function sumPositive(xs: readonly number[]): number {\n  let total = 0;\n  for (const x of xs) {\n    if (x > 0) total += x;\n  }\n  return total;\n}\nconsole.log(sumPositive([4, -2, 0, 7]));",
+      "feature": "可选属性",
+      "why": "问号允许省略属性。空值合并运算符 ?? 只在左侧是 null 或 undefined 时使用默认值。",
+      "code": "type User = { points?: number };\nfunction score(u: User) {\n  return u.points ?? 10;\n}\nconsole.log(score({ points: 0 }));",
+      "output": "0",
+      "task": "调用时省略 points，让默认值生效。",
+      "edit": "score({})",
+      "expected": "10"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "focus": "后端服务 · JVM",
+      "tags": [
+        "jvm",
+        "安卓",
+        "数组"
+      ],
+      "run": "javac Main.java && java Main",
+      "topic": "增强 for 循环",
+      "explain": "int[] 固定元素类型。增强 for 循环按顺序取出每个整数，+= 把符合条件的值加入总数。",
+      "example": "public class Main {\n    public static void main(String[] args) {\n        int[] xs = {4, -2, 0, 7};\n        int total = 0;\n        for (int x : xs) {\n            if (x > 0) total += x;\n        }\n        System.out.println(total);\n    }\n}",
+      "feature": "字符串截取",
+      "why": "substring 的左端点包含在内，右端点排除在外。索引从 0 开始。",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        String word = \"spring\";\n        System.out.println(word.substring(1, 4));\n    }\n}",
+      "output": "pri",
+      "task": "只截取最后三个字母。",
+      "edit": "substring(3, 6)",
+      "expected": "ing"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "focus": "嵌入式 · 系统基础",
+      "tags": [
+        "C语言",
+        "指针",
+        "数组"
+      ],
+      "run": "gcc -std=c11 main.c -o main && ./main",
+      "topic": "从字节数计算元素数量",
+      "explain": "当前作用域内 xs 是数组，数组总字节数除以单个元素字节数得到长度。数组传入函数退化为指针后，须另外传入长度。",
+      "example": "#include <stdio.h>\nint main(void) {\n    int xs[] = {4, -2, 0, 7};\n    int total = 0;\n    for (size_t i = 0; i < sizeof xs / sizeof xs[0]; ++i) {\n        if (xs[i] > 0) total += xs[i];\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+      "feature": "指针与下标",
+      "why": "p 指向数组的第二个元素。对指针加 1 会前进一个对应类型的元素，星号读取该位置的值。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int xs[] = {10, 20, 30};\n    int *p = &xs[1];\n    printf(\"%d\\n\", *(p + 1));\n    return 0;\n}",
+      "output": "30",
+      "task": "保持 p 的定义，读取数组第一个值。",
+      "edit": "*(p - 1)",
+      "expected": "10"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "focus": "性能优化 · 游戏开发",
+      "tags": [
+        "cpp",
+        "cplusplus",
+        "向量",
+        "算法"
+      ],
+      "run": "g++ -std=c++17 main.cpp -o main && ./main",
+      "topic": "遍历 vector",
+      "explain": "vector 保存一组同类型的值。范围 for 会遍历整个容器，循环变量 x 是当前整数的副本。",
+      "example": "#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> xs{4, -2, 0, 7};\n    int total = 0;\n    for (int x : xs) {\n        if (x > 0) total += x;\n    }\n    std::cout << total << '\\n';\n}",
+      "feature": "引用与副本",
+      "why": "int& 直接引用容器里的元素。修改 x 时，原容器也会跟着变化。",
+      "code": "#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> xs{2, 4};\n    for (int& x : xs) x *= 3;\n    std::cout << xs[1] << '\\n';\n}",
+      "output": "12",
+      "task": "让循环只修改副本，保留原数组。",
+      "edit": "for (int x : xs)",
+      "expected": "4"
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "focus": ".NET · 游戏脚本",
+      "tags": [
+        "cs",
+        "csharp",
+        "unity",
+        "linq"
+      ],
+      "run": "在 .NET 8 控制台项目中替换 Program.cs，执行 dotnet run",
+      "topic": "用 LINQ 串联操作",
+      "explain": "Where 返回符合条件的元素序列。Sum 遍历它并累加，空的 int 序列会得到 0。示例使用顶级语句。",
+      "example": "using System;\nusing System.Linq;\n\nint[] xs = { 4, -2, 0, 7 };\nint total = xs.Where(x => x > 0).Sum();\nConsole.WriteLine(total);",
+      "feature": "空值传播",
+      "why": "?. 在字符串为 null 时跳过属性访问。?? 为缺失的长度提供默认值。",
+      "code": "#nullable enable\nusing System;\n\nstring? name = null;\nConsole.WriteLine(name?.Length ?? -1);",
+      "output": "-1",
+      "task": "用空字符串代替 null，观察长度。",
+      "edit": "string? name = \"\";",
+      "expected": "0"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "focus": "网络服务 · 云原生",
+      "tags": [
+        "golang",
+        "切片",
+        "并发"
+      ],
+      "run": "go run main.go",
+      "topic": "切片与 range",
+      "explain": "range 依次给出索引和元素。下划线忽略索引，:= 从初始值推断 total 的类型。",
+      "example": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    xs := []int{4, -2, 0, 7}\n    total := 0\n    for _, x := range xs {\n        if x > 0 { total += x }\n    }\n    fmt.Println(total)\n}",
+      "feature": "切片共享底层数组",
+      "why": "通过切片得到的视图与原切片共享元素。修改视图中的第一个位置会改动原切片对应的元素。",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    xs := []int{2, 4, 6}\n    part := xs[1:]\n    part[0] = 9\n    fmt.Println(xs[1])\n}",
+      "output": "9",
+      "task": "给 part 复制一份数据，让原切片保持不变。",
+      "edit": "part := append([]int(nil), xs[1:]...)",
+      "expected": "4"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "focus": "内存安全 · 系统编程",
+      "tags": [
+        "rs",
+        "所有权",
+        "借用"
+      ],
+      "run": "rustc main.rs && ./main",
+      "topic": "迭代器与引用",
+      "explain": "iter 借用数组，copied 取出整数值。filter 的条件接收元素的引用，模式 &x 取出整数。sum 的结果类型由 i32 指定。",
+      "example": "fn main() {\n    let xs = [4, -2, 0, 7];\n    let total: i32 = xs.iter().copied()\n        .filter(|&x| x > 0)\n        .sum();\n    println!(\"{}\", total);\n}",
+      "feature": "Option 的默认值",
+      "why": "get 返回 Option，越界时得到 None。copied 将引用转为值，unwrap_or 在没有结果时返回备用值。",
+      "code": "fn main() {\n    let xs = [5, 8];\n    let n = xs.get(2).copied().unwrap_or(99);\n    println!(\"{}\", n);\n}",
+      "output": "99",
+      "task": "把索引改到第二个元素。",
+      "edit": "get(1)",
+      "expected": "8"
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "focus": "Android · JVM",
+      "tags": [
+        "kt",
+        "安卓",
+        "可空类型"
+      ],
+      "run": "kotlinc Main.kt -include-runtime -d main.jar && java -jar main.jar",
+      "topic": "集合过滤",
+      "explain": "val 固定变量绑定。filter 使用隐式参数 it 表示当前元素，返回新列表，随后 sum 得到整数总和。",
+      "example": "fun main() {\n    val xs = listOf(4, -2, 0, 7)\n    println(xs.filter { it > 0 }.sum())\n}",
+      "feature": "安全调用",
+      "why": "String? 允许空值。安全调用在值为空时返回 null，Elvis 运算符 ?: 为它提供备用结果。",
+      "code": "fun main() {\n    val name: String? = \"Kotlin\"\n    println(name?.length ?: 0)\n}",
+      "output": "6",
+      "task": "清空 name 并使用默认长度。",
+      "edit": "val name: String? = null",
+      "expected": "0"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "focus": "iOS · macOS",
+      "tags": [
+        "苹果",
+        "闭包",
+        "移动端"
+      ],
+      "run": "swift main.swift",
+      "topic": "闭包与归约",
+      "explain": "filter 中的 $0 表示当前值。reduce 从 0 开始，使用加法把筛选后的元素合并为一个值。",
+      "example": "let xs = [4, -2, 0, 7]\nlet total = xs.filter { $0 > 0 }.reduce(0, +)\nprint(total)",
+      "feature": "可选值转换",
+      "why": "Int 从字符串解析整数，失败时得到 nil。用 ?? 在失败时指定替代值，避免强制解包。",
+      "code": "let text = \"42a\"\nlet value = Int(text) ?? 0\nprint(value + 1)",
+      "output": "1",
+      "task": "把字符串改成能解析的十进制整数 42。",
+      "edit": "let text = \"42\"",
+      "expected": "43"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "focus": "服务端网页 · 表单",
+      "tags": [
+        "后端",
+        "关联数组"
+      ],
+      "run": "php main.php",
+      "topic": "foreach 遍历数组",
+      "explain": "变量名前加 $。foreach 用 as 把每个值依次赋给 $x，PHP_EOL 在输出末尾添加平台对应的换行符。",
+      "example": "<?php\n$xs = [4, -2, 0, 7];\n$total = 0;\nforeach ($xs as $x) {\n    if ($x > 0) $total += $x;\n}\necho $total, PHP_EOL;",
+      "feature": "关联数组",
+      "why": "字符串键可以标记各个字段。?? 在键缺失或值为 null 时使用默认值，数值 0 会被保留。",
+      "code": "<?php\n$user = [\"visits\" => 0];\necho ($user[\"visits\"] ?? 5), PHP_EOL;",
+      "output": "0",
+      "task": "查询尚未设置的 likes 键。",
+      "edit": "$user[\"likes\"] ?? 5",
+      "expected": "5"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "focus": "Web 应用 · 脚本",
+      "tags": [
+        "rb",
+        "rails",
+        "代码块"
+      ],
+      "run": "ruby main.rb",
+      "topic": "用代码块筛选",
+      "explain": "select 对每个元素调用代码块，保留条件为真的值。positive? 判断数值是否大于零。",
+      "example": "xs = [4, -2, 0, 7]\ntotal = xs.select { |x| x.positive? }.sum\nputs total",
+      "feature": "转换与拼接",
+      "why": "map 保存代码块的每个返回值。join 用分隔符连接字符串，原数组保持不变。",
+      "code": "words = [\"red\", \"blue\"]\nputs words.map { |w| w.upcase }.join(\"/\")",
+      "output": "RED/BLUE",
+      "task": "只把每个单词的首字母转成大写，其余小写。",
+      "edit": "w.capitalize",
+      "expected": "Red/Blue"
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "focus": "关系数据库 · 数据分析",
+      "tags": [
+        "sqlite",
+        "查询",
+        "聚合"
+      ],
+      "run": "在 SQLite 命令行粘贴整条语句",
+      "topic": "先筛选行再聚合",
+      "explain": "WITH 定义临时结果集。WHERE 保留正数，SUM 聚合选中的行，COALESCE 让空结果返回 0。这里采用 SQLite 语法。",
+      "example": "WITH scores(x) AS (\n  VALUES (4), (-2), (0), (7)\n)\nSELECT COALESCE(SUM(x), 0)\nFROM scores\nWHERE x > 0;",
+      "feature": "计数与空值",
+      "why": "COUNT(列名) 只统计该列非空的行。数字 0 是有效值，NULL 表示缺失。",
+      "code": "WITH scores(x) AS (\n  VALUES (5), (NULL), (0)\n)\nSELECT COUNT(x) FROM scores;",
+      "output": "2",
+      "task": "统计全部行，包括 NULL 所在的行。",
+      "edit": "COUNT(*)",
+      "expected": "3"
+    },
+    {
+      "id": "bash",
+      "name": "Bash",
+      "focus": "Linux · 运维自动化",
+      "tags": [
+        "shell",
+        "sh",
+        "终端"
+      ],
+      "run": "bash main.sh",
+      "topic": "数组与算术表达式",
+      "explain": "双引号中的数组展开使每个元素独立传入循环。双括号内执行整数运算，条件为非零时进入分支。",
+      "example": "xs=(4 -2 0 7)\ntotal=0\nfor x in \"${xs[@]}\"; do\n  if (( x > 0 )); then\n    (( total += x ))\n  fi\ndone\nprintf '%s\\n' \"$total\"",
+      "feature": "数组长度",
+      "why": "数组下标从 0 开始。带 # 和 [@] 的展开返回元素个数，含有空格的字符串仍是一个元素。",
+      "code": "items=(\"green tea\" \"coffee\")\nprintf '%s\\n' \"${#items[@]}\"",
+      "output": "2",
+      "task": "改为打印第一个元素，保留中间的空格。",
+      "edit": "\"${items[0]}\"",
+      "expected": "green tea"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "focus": "统计建模 · 数据可视化",
+      "tags": [
+        "R语言",
+        "向量",
+        "统计"
+      ],
+      "run": "Rscript main.R",
+      "topic": "向量化筛选",
+      "explain": "比较 x > 0 产生一组逻辑值，用作下标时只保留 TRUE 对应的位置。sum 再把选出的数相加。",
+      "example": "x <- c(4, -2, 0, 7)\ntotal <- sum(x[x > 0])\ncat(total, \"\\n\")",
+      "feature": "处理缺失数据",
+      "why": "NA 表示缺失值。mean 默认保留缺失带来的不确定性，指定 na.rm 后才会移除缺失项再计算。",
+      "code": "x <- c(2, NA, 8)\ncat(mean(x, na.rm = TRUE), \"\\n\")",
+      "output": "5",
+      "task": "保留缺失项，观察默认结果。",
+      "edit": "mean(x)",
+      "expected": "NA"
+    }
+  ],
   "lessons": [
     {
       "id": "env-and-tools",
@@ -2297,6 +2636,231 @@
         "name": "类型安全的全栈小项目",
         "stack": "typescript",
         "desc": "TypeScript 实现前后端共享类型定义的全栈项目（如任务管理）：后端 Express+TS 提供 API，前端调用并复用同一份类型，严格模式无 any，含 tsconfig 与构建脚本"
+      }
+    },
+    {
+      "name": "C",
+      "goal": "嵌入式 · 系统基础",
+      "stages": {
+        "L0 入门": [
+          "变量与格式化输出",
+          "条件与循环",
+          "数组下标"
+        ],
+        "L1 核心": [
+          "函数传参",
+          "指针与字符串",
+          "结构体与枚举"
+        ],
+        "L2 实践": [
+          "动态内存与释放",
+          "文件读写",
+          "编译与链接"
+        ]
+      },
+      "capstone": {
+        "name": "命令行通讯录",
+        "desc": "使用结构体管理联系人，支持增删、按姓名查找和文件保存，测试空文件与超长输入。"
+      }
+    },
+    {
+      "name": "C#",
+      "goal": ".NET · 游戏脚本",
+      "stages": {
+        "L0 入门": [
+          "顶级语句与类型",
+          "条件表达式",
+          "数组与循环"
+        ],
+        "L1 核心": [
+          "类与属性",
+          "接口与泛型",
+          "可空引用类型"
+        ],
+        "L2 实践": [
+          "LINQ 查询",
+          "Task 与异步",
+          "JSON 序列化"
+        ]
+      },
+      "capstone": {
+        "name": "读书进度管理器",
+        "desc": "按作者和完成状态筛选书目，保存为 JSON 并测试重新加载。"
+      }
+    },
+    {
+      "name": "Rust",
+      "goal": "内存安全 · 系统编程",
+      "stages": {
+        "L0 入门": [
+          "Cargo 与变量绑定",
+          "表达式与模式匹配",
+          "函数和元组"
+        ],
+        "L1 核心": [
+          "所有权与移动",
+          "引用与借用",
+          "切片与字符串"
+        ],
+        "L2 实践": [
+          "枚举与 Result",
+          "迭代器与闭包",
+          "模块与单元测试"
+        ]
+      },
+      "capstone": {
+        "name": "日志统计器",
+        "desc": "流式读取文本，统计各级别日志条数，给出文件不可读和行格式异常时的错误信息。"
+      }
+    },
+    {
+      "name": "Kotlin",
+      "goal": "Android · JVM",
+      "stages": {
+        "L0 入门": [
+          "val 与 var",
+          "字符串模板",
+          "when 与区间"
+        ],
+        "L1 核心": [
+          "可空类型",
+          "数据类",
+          "集合变换"
+        ],
+        "L2 实践": [
+          "扩展函数",
+          "协程与取消",
+          "状态管理"
+        ]
+      },
+      "capstone": {
+        "name": "移动记账本",
+        "desc": "使用数据类表示收支，按类别统计月度支出，并为未填写的分类设置默认值。"
+      }
+    },
+    {
+      "name": "Swift",
+      "goal": "iOS · macOS",
+      "stages": {
+        "L0 入门": [
+          "常量与变量",
+          "数组与字典",
+          "控制流"
+        ],
+        "L1 核心": [
+          "可选值与绑定",
+          "结构体与协议",
+          "闭包和集合"
+        ],
+        "L2 实践": [
+          "Codable",
+          "异步任务",
+          "SwiftUI 状态"
+        ]
+      },
+      "capstone": {
+        "name": "习惯打卡器",
+        "desc": "按日期记录习惯，展示连续天数，用 Codable 保存记录并处理缺失数据。"
+      }
+    },
+    {
+      "name": "PHP",
+      "goal": "服务端网页 · 表单",
+      "stages": {
+        "L0 入门": [
+          "变量与数组",
+          "条件与循环",
+          "函数参数类型"
+        ],
+        "L1 核心": [
+          "表单与输入校验",
+          "类与命名空间",
+          "异常处理"
+        ],
+        "L2 实践": [
+          "Composer",
+          "PDO 参数化查询",
+          "模板输出转义"
+        ]
+      },
+      "capstone": {
+        "name": "活动报名页",
+        "desc": "校验姓名和邮箱，持久化报名信息，给出重复报名提示和剩余名额。"
+      }
+    },
+    {
+      "name": "Ruby",
+      "goal": "Web 应用 · 脚本",
+      "stages": {
+        "L0 入门": [
+          "对象与消息",
+          "数组与哈希",
+          "条件与循环"
+        ],
+        "L1 核心": [
+          "代码块与枚举",
+          "类和模块",
+          "异常处理"
+        ],
+        "L2 实践": [
+          "文件与 CSV",
+          "Gem 与 Bundler",
+          "自动化测试"
+        ]
+      },
+      "capstone": {
+        "name": "订单汇总器",
+        "desc": "读取 CSV，按客户汇总订单金额，输出排序后的报表并报告缺失字段。"
+      }
+    },
+    {
+      "name": "Bash",
+      "goal": "Linux · 运维自动化",
+      "stages": {
+        "L0 入门": [
+          "变量与引号",
+          "位置参数",
+          "退出状态"
+        ],
+        "L1 核心": [
+          "条件与循环",
+          "函数与数组",
+          "管道与重定向"
+        ],
+        "L2 实践": [
+          "文本筛选与统计",
+          "异常退出处理",
+          "脚本参数解析"
+        ]
+      },
+      "capstone": {
+        "name": "目录报告脚本",
+        "desc": "按扩展名汇总目录中的文件，正确处理带空格的文件名与空目录。"
+      }
+    },
+    {
+      "name": "R",
+      "goal": "统计建模 · 数据可视化",
+      "stages": {
+        "L0 入门": [
+          "向量与索引",
+          "逻辑筛选",
+          "缺失值"
+        ],
+        "L1 核心": [
+          "数据框与因子",
+          "分组汇总",
+          "函数定义"
+        ],
+        "L2 实践": [
+          "读写 CSV",
+          "描述性统计",
+          "图表与报告"
+        ]
+      },
+      "capstone": {
+        "name": "课程成绩报告",
+        "desc": "清洗缺失成绩，按班级计算中位数，画出分布图并列出有效样本数。"
       }
     }
   ]

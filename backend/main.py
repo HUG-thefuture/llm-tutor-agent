@@ -50,7 +50,7 @@ def create_app(cfg: AppConfig | None = None) -> FastAPI:
         else:
             yield
 
-    app = FastAPI(title="LLM Tutor Agent", version="1.2.0", lifespan=lifespan)
+    app = FastAPI(title="LLM Tutor Agent", version="1.3.0", lifespan=lifespan)
     # Local control plane. Never allow arbitrary web origins to issue API commands.
     hosts = ["localhost", "127.0.0.1", "testserver"]
     if cfg.host not in ("0.0.0.0", "::", "*"):
