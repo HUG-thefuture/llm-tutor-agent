@@ -11,6 +11,54 @@ from playwright.sync_api import sync_playwright
 
 
 
+def visible_navigation(page):
+    # Playwright click auto-scrolls. Check actual viewport geometry before clicking.
+    assert page.locator("#lesson-nav .next").evaluate("""button => {
+      const r=button.getBoundingClientRect();
+      const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
+        && button.contains(top);
+    }"""), page.viewport_size
+
+
+def navigation(page):
+    for width in (320, 390, 768, 1024, 1280):
+        page.set_viewport_size({"width": width, "height": 700})
+        page.evaluate("window.scrollTo(0,0)")
+        page.click('[data-mode="languages"]')
+        visible_navigation(page)
+        assert page.is_disabled("#lesson-nav .previous")
+        assert "下一课" in page.inner_text("#lesson-nav .next")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        for i in (1, 2):
+            page.locator("#tabs button").nth(i-1).click()
+            page.evaluate("window.scrollTo(0,document.documentElement.scrollHeight)")
+            visible_navigation(page)
+            page.click("#lesson-nav .next")
+            assert page.url.endswith("#lang/python/2")
+            assert "条件与分支" in page.inner_text("#content h2")
+            assert page.locator(".lesson-demo").count()
+            assert "0 / 8" in page.inner_text(".course-line")
+            page.click("#lesson-nav .previous")
+            assert page.url.endswith("#lang/python/1")
+    page.click("text=开始本课练习")
+    page.fill('[aria-label="改写代码"]', "navigation-test")
+    page.click("footer .next")
+    page.reload()
+    assert "第 2 课" in page.inner_text("#content h2")
+    assert "1 / 8" in page.inner_text(".course-line")
+    page.click("#lesson-nav .previous")
+    page.click("text=开始本课练习")
+    assert page.input_value('[aria-label="改写代码"]') == "navigation-test"
+    page.evaluate("location.hash='lang/python/8'")
+    page.wait_for_selector("#lesson-nav .next:has-text('阶段计划')")
+    page.click("#lesson-nav .next")
+    page.wait_for_selector(".check")
+    page.click("#lesson-nav .next")
+    assert "第 8 课" in page.inner_text("#content h2")
+    page.click("#clear")
+
+
 def course(page):
     page.click('[data-mode="languages"]')
     assert page.locator(".syllabus button").count() == 8
@@ -33,7 +81,7 @@ def course(page):
             page.fill('[aria-label="改写代码"]', "my-first-draft")
             page.fill('[aria-label="预测输出"]', "0")
             page.click("text=核对答案")
-            page.click("text=下一课")
+            page.click("#lesson-nav .next")
             page.click("#due")
             page.click("#queue button")
             assert "变量" in page.inner_text("#content h2")
@@ -49,7 +97,7 @@ def course(page):
         page.click("text=标记本课完成")
         assert f"{i} / 8" in page.inner_text(".course-line")
         if i < 8:
-            page.click("text=下一课")
+            page.click("#lesson-nav .next")
     assert "已完成全部入门课" in page.inner_text("footer")
     page.click("text=继续 · 阶段计划")
     assert page.locator(".check").count()
@@ -116,6 +164,7 @@ def exercise(page, url, local):
         assert "enumerate" not in page.input_value(".task textarea")
     else:
         assert not page.locator(".coach").count()
+    navigation(page)
     course(page)
     page.click('[data-mode="lessons"]')
     page.click("text=边学边练")

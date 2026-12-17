@@ -345,6 +345,40 @@ function copyButton(code,top) {
     setTimeout(()=>b.textContent="复制代码",1800);
   },top);
 }
+function openUnit(d, index, complete=false) {
+  if(complete) progress[unitKey(d,d.units[activeCase])]=true;
+  // choose saves both the completed lesson and the new reading position.
+  choose(d,"languages",true,index);
+}
+
+function showPlan(){
+  tab="阶段计划";
+  render();
+  $("meta").scrollIntoView({block:"start"});
+}
+
+function lessonNavigation(d) {
+  const bar=$("lesson-nav");
+  bar.replaceChildren();
+  bar.hidden=!d.units;
+  if(!d.units) return;
+  const index=activeCase;
+  const prev=button("← 上一课",()=>openUnit(d,index-1),bar,"previous");
+  prev.disabled=index===0;
+  if(!prev.disabled) prev.title=d.units[index-1].title;
+  const info=el("div",null,bar,"lesson-position");
+  el("b","第 "+(index+1)+" / "+d.units.length+" 课",info);
+  el("span",d.units[index].title,info);
+  const next=d.units[index+1];
+  if(next){
+    button("下一课 →",()=>openUnit(d,index+1),bar,"next").title=next.title;
+  } else if(tab==="阶段计划"){
+    button("回到本课",()=>openUnit(d,index),bar,"next");
+  } else {
+    button("阶段计划",showPlan,bar,"next");
+  }
+}
+
 function courseDirectory(d,box) {
   const count=d.units.filter(u=>progress[unitKey(d,u)]).length;
   const line=el("div",null,box,"row course-line");
@@ -436,8 +470,8 @@ function studyUnit(d,box){
     el("pre",u.edit,ref);
     el("p","预期输出 · "+u.expected,ref);
   }
-  const foot=el("footer",null,box);
-  if(activeCase>0) button("← 上一课",()=>choose(d,"languages",true,activeCase-1),foot);
+  const foot=el("footer",null,box,"unit-footer");
+  if(activeCase>0) button("← 上一课",()=>openUnit(d,activeCase-1),foot);
   if(practice) button(progress[key]?"✓ 本课已完成 · 撤销":"标记本课完成",()=>{
     progress[key]=!progress[key];
     save();
@@ -445,12 +479,16 @@ function studyUnit(d,box){
     render();
   },foot,"primary");
   const next=d.units[activeCase+1];
-  if(next) button("下一课 · "+next.title+" →",()=>choose(d,"languages",true,activeCase+1),foot,"link");
+  if(next){
+    const complete=practice && !progress[key];
+    const label=complete ? "完成本课并进入下一课 →" : "下一课 · "+next.title+" →";
+    button(label,()=>openUnit(d,activeCase+1,complete),foot,"next");
+  }
   else {
     const gap=d.units.findIndex(unit=>!progress[unitKey(d,unit)]);
     if(gap<0) el("b","已完成全部入门课",foot);
     else if(gap!==activeCase) button("回到未完成的第 "+(gap+1)+" 课",()=>choose(d,"languages",true,gap),foot,"link");
-    button("继续 · 阶段计划与实战 →",()=>{tab="阶段计划";render();$("tabs").scrollIntoView();},foot,"link");
+    button("继续 · 阶段计划与实战 →",showPlan,foot,"link");
   }
 }
 
@@ -498,6 +536,7 @@ function render() {
   $("meta").textContent = mode==="languages" ? "语言实验室   /   "+d.focus : d.imported ? "导入资料  /  仅当前页面" : d.minutes ?
     d.track.toUpperCase()+"   /   预计 "+d.minutes+" 分钟" : d.difficulty || "LEARN AGENT   /   编程路线";
   $("title").textContent = d.title;
+  lessonNavigation(d);
   $("status").textContent = "";
   $("tabs").replaceChildren();
   box.replaceChildren();
@@ -628,7 +667,7 @@ async function start(){
   items=practiceItems(library);
   updateOverview();
   if(local){ $("edition").href="/"; $("edition").textContent="返回学习助手"; }
-  for(const b of $("modes").children) b.onclick=()=>choose(library[b.dataset.mode][0],b.dataset.mode,false);
+  for(const b of $("modes").children) b.onclick=()=>choose(library[b.dataset.mode][0],b.dataset.mode,b.dataset.mode==="languages");
   $("search").oninput=list;
   $("clear").onclick=()=>{ if(confirm("清除本档案的完成记录、复习记录和内置练习草稿？")){
     for(const d of [...library.lessons,...library.problems,...library.languages]){
@@ -654,6 +693,12 @@ async function start(){
     } catch(e){$("error").textContent=e.message;}
   };
   $("importer").onclose=()=>{$("file").value="";$("source").value="";$("error").textContent="";};
+  openRoute();
+  window.addEventListener("hashchange",openRoute);
+  document.querySelectorAll("[data-mode],#import,#clear").forEach(b=>b.disabled=false);
+}
+
+function openRoute(){
   const routes={lang:"languages",lesson:"lessons",problem:"problems",track:"tracks"};
   const [prefix,id,chapter]=location.hash.slice(1).split("/");
   const kind=Object.hasOwn(routes,prefix) ? routes[prefix] : null;
@@ -662,9 +707,8 @@ async function start(){
     const last=progress.resume;
     const same=last && last.mode===kind && last.id===target.id;
     const index=target.units && chapter ? Number(chapter)-1 : same ? last.index : undefined;
-    choose(target,kind,false,index,same && index===last.index && last.practice);
+    choose(target,kind,kind==="languages",index,same && index===last.index && last.practice);
   }
   else choose(library.lessons[1],"lessons",false);
-  document.querySelectorAll("[data-mode],#import,#clear").forEach(b=>b.disabled=false);
 }
 start().catch(()=>{$("title").textContent="课程加载失败，请刷新重试。";});

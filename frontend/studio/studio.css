@@ -155,3 +155,26 @@ textarea{tab-size:4}
 details+.primary{margin-top:12px}
 @media(max-width:1150px){.syllabus{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.unit{font-size:12px;gap:5px;padding:7px 5px}.syllabus+h2{font-size:19px}.syllabus{gap:5px}}
+
+#lesson-nav:not([hidden]){position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;padding:10px 0;border-bottom:1px solid var(--line);margin:0 0 8px}
+article:has(#lesson-nav:not([hidden])) h1{margin-bottom:4px}
+#lesson-nav button{flex:none;min-height:44px;padding:8px 16px;white-space:nowrap}
+#lesson-nav .previous{color:var(--violet);background:var(--pale)}
+#lesson-nav button:disabled{background:var(--paper);color:var(--muted);cursor:default;opacity:.72}
+.lesson-position{min-width:0;display:flex;align-items:baseline;gap:12px}
+.lesson-position b{white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+.lesson-position span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+article:has(#lesson-nav:not([hidden])) :is(#tabs,#content button,#content input,#content textarea,#content summary){scroll-margin-top:76px}
+.unit-footer .next{margin-left:auto}
+.unit-footer:has(.next) .primary{background:var(--pale);color:var(--violet)}
+@media(max-width:1000px){
+ .lesson-position span{display:none}
+ #lesson-nav:not([hidden]){gap:5px}
+ #lesson-nav button{font-size:14px;padding:8px 10px}
+ .lesson-position b{font-size:13px}
+}
+@media(max-width:520px){
+ #lesson-nav:not([hidden]){padding:6px 0}
+ .unit-footer{gap:10px}
+ .unit-footer .next{width:100%;min-height:44px}
+}
