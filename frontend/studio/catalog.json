@@ -213,7 +213,203 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "环境搭建与第一个程序": {
+          "concept": "解释器把源文件里的语句按顺序执行。用同一个解释器检查版本、运行脚本和安装依赖，避免终端与编辑器选中不同环境。",
+          "example": "# hello.py\nimport sys\nprint(sys.executable)\nprint(\"你好，Python\")",
+          "task": "终端能导入包，编辑器却报错，先比较什么？",
+          "solution": "分别打印 sys.executable。把编辑器切换到相同路径，再用该解释器的 -m pip 检查包。"
+        },
+        "变量与数据类型": {
+          "concept": "变量名绑定到对象，类型由对象决定。加号用于数字相加，也用于同类字符串拼接。",
+          "example": "x = \"3\"\nprint(x + x)\nprint(int(x) + 3)",
+          "task": "解释两行输出，改成计算小数 3.5 加 3。",
+          "solution": "输出 33 和 6。用 float(\"3.5\") + 3 得到 6.5，int 无法直接解析这个小数字符串。",
+          "labs": [
+            1
+          ]
+        },
+        "输入输出与运算符": {
+          "concept": "input 返回文本。先转换类型再计算，整除 // 和取余 % 可把总量拆成整组与余数。",
+          "example": "n = int(input(\"分钟数：\"))\nprint(n // 60, n % 60)",
+          "task": "输入 135 会打印什么？怎样合并两次运算？",
+          "solution": "输出 2 15。hours, minutes = divmod(n, 60) 一次得到商与余数。"
+        },
+        "条件语句与循环": {
+          "concept": "for 逐项访问，if 根据当前项决定是否更新结果。continue 跳过本轮，break 结束整个循环。",
+          "example": "total = 0\nfor n in [3, -1, 5]:\n    if n < 0: continue\n    total += n",
+          "task": "把 continue 换成 break 后 total 如何变化？",
+          "solution": "原来为 8，换后为 3。遇到负数时循环结束，5 不再参与。",
+          "labs": [
+            2,
+            4,
+            8
+          ]
+        },
+        "列表/字典/集合/元组": {
+          "concept": "列表保留顺序和重复项，集合去重，元组适合表示固定字段，字典按键查值。",
+          "example": "pairs = [(\"甲\", 2), (\"甲\", 4)]\nprint(dict(pairs), len(set(pairs)))",
+          "task": "为什么字典只有一项，集合却有两项？",
+          "solution": "字典按名字覆盖旧值，保留甲对应的 4。集合比较整个元组，两个分数不同。",
+          "labs": [
+            3
+          ]
+        },
+        "函数与参数传递": {
+          "concept": "实参中的对象会绑定到局部形参名。修改共享列表能被调用者看到，重新绑定局部名字则不会替换外部列表。",
+          "example": "def add(xs):\n    xs.append(2)\n    xs = []\na = [1]\nadd(a)",
+          "task": "调用后 a 是什么？如何避免修改原列表？",
+          "solution": "a 是 [1, 2]。可以返回 xs + [2] 创建新列表，并由调用者接收。",
+          "labs": [
+            5
+          ]
+        },
+        "字符串与格式化": {
+          "concept": "字符串不可变。f 字符串可插入表达式，冒号后是格式规则，显示精度不会改动原数值。",
+          "example": "rate = 0.375\nprint(f\"通过率 {rate:.1%}\")",
+          "task": "怎样输出 37.50%？为什么无需乘 100？",
+          "solution": "使用 f\"{rate:.2%}\"。百分比格式已完成缩放，2 表示两位小数。",
+          "labs": [
+            7
+          ]
+        },
+        "文件读写与编码": {
+          "concept": "文本文件需要指定字符编码，with 在退出时关闭文件。写入模式 w 会截断已有内容，a 会追加。",
+          "example": "with open(\"notes.txt\", \"a\", encoding=\"utf-8\") as f:\n    print(\"第一课\", file=f)",
+          "task": "重复运行两次后怎样按行读回？",
+          "solution": "用相同编码以 r 打开并遍历文件。空文件开始会有两行，print 每次附加换行。"
+        },
+        "类与面向对象": {
+          "concept": "类把状态和行为放在一起。实例属性附着在 self 上，避免多个实例共用一个可变列表。",
+          "example": "class Book:\n    def __init__(self):\n        self.pages = []\na, b = Book(), Book()\na.pages.append(1)",
+          "task": "b.pages 的长度是多少？把 pages 放到类体会怎样？",
+          "solution": "现在长度为 0。若在类体只创建一次列表且不再建实例属性，两个实例会共享它。"
+        },
+        "装饰器与闭包": {
+          "concept": "闭包保留外层函数的绑定。装饰器接收函数并返回替代函数，可在调用前后增加行为。",
+          "example": "def twice(fn):\n    def wrapped(x):\n        return fn(fn(x))\n    return wrapped\n@twice\ndef inc(x): return x + 1",
+          "task": "inc(3) 返回多少？wrapped 为什么还能访问 fn？",
+          "solution": "返回 5。wrapped 捕获原 inc，外层调用结束后绑定仍由闭包保留。"
+        },
+        "迭代器与生成器": {
+          "concept": "迭代器保存当前读取位置。带 yield 的生成器函数每次被请求时才继续执行，耗尽后不会自动倒带。",
+          "example": "squares = (x*x for x in range(4))\nprint(next(squares), sum(squares))",
+          "task": "再求一次 sum 会怎样？",
+          "solution": "先取出 0，剩余平方和为 14。再次求和为 0，要重读需重新创建生成器。",
+          "labs": [
+            6
+          ]
+        },
+        "异常处理与调试": {
+          "concept": "只捕获能处理的异常，把可能失败的操作缩小到最小范围。定位错误时先看异常类型与出错行。",
+          "example": "try:\n    n = int(\"3.2\")\nexcept ValueError:\n    n = None",
+          "task": "为什么不能用 0 代替失败标记？",
+          "solution": "合法输入也可能是 0。用 None 区分失败并在计算前显式检查，或提示重输。"
+        },
+        "并发与异步编程": {
+          "concept": "协程在 await 时可交还执行权。多个独立的 I/O 等待可重叠，阻塞调用会拖住同一事件循环。",
+          "example": "import asyncio\nasync def main():\n    await asyncio.gather(asyncio.sleep(1), asyncio.sleep(1))\nasyncio.run(main())",
+          "task": "两次等待总耗时更接近几秒？换成依次 await 呢？",
+          "solution": "并发等待约一秒，依次等待约两秒，均有调度开销。"
+        },
+        "标准库常用模块": {
+          "concept": "标准库提供常用数据结构。Counter 按可哈希元素计数，读不存在的键时返回 0。",
+          "example": "from collections import Counter\nc = Counter(\"banana\")\nprint(c.most_common(1))",
+          "task": "求 a 与 z 出现次数之差。",
+          "solution": "c[\"a\"] - c[\"z\"] 为 3。most_common(1) 返回含一对元素与次数的列表。"
+        },
+        "单元测试与调试": {
+          "concept": "测试应写清输入、操作和可观察结果。先为错误建立能失败的最小用例，再修复实现。",
+          "example": "def passed(n): return n > 60\ndef test_edge():\n    assert passed(60)",
+          "task": "及格线包含 60，修复并补两个相邻用例。",
+          "solution": "将判断改为 n >= 60，再断言 59 不通过、61 通过。三个值一起限定边界。"
+        },
+        "虚拟环境与包管理": {
+          "concept": "虚拟环境把项目依赖隔离开。python -m pip 把安装目标绑定到当前解释器，环境目录本身不适合跨机器复制。",
+          "example": "python -m venv .venv\n# 在编辑器中选择 .venv 后检查\npython -m pip --version",
+          "task": "怎样验证安装路径在项目环境中？",
+          "solution": "对照 pip 输出的安装目录与 sys.executable，二者都应属于当前 .venv。"
+        },
+        "代码规范与重构": {
+          "concept": "重构在保持行为的前提下改善结构。把反复出现的条件提炼为有业务含义的函数，避免规则散落。",
+          "example": "def valid(score):\n    return 0 <= score <= 100\nscores = [s for s in scores if valid(s)]",
+          "task": "为 valid 写四个能保护边界的测试输入。",
+          "solution": "用 -1、0、100、101，结果依次为假、真、真、假。"
+        },
+        "HTTP与REST API概念": {
+          "concept": "HTTP 请求以方法和路径说明对资源的操作。GET 读取资源，POST 常向集合提交新记录。",
+          "example": "GET /posts/7\nPOST /posts",
+          "task": "用什么请求读取文章列表？单篇不存在时如何表达？",
+          "solution": "GET /posts 读取列表。GET /posts/7 找不到时返回 404，空集合则可以返回 200 和空数组。"
+        },
+        "Flask/FastAPI Web开发": {
+          "concept": "Web 框架把请求路径映射到处理函数。FastAPI 可依据类型注解解析路径参数，Flask 可用路由转换器指定类型。",
+          "example": "@app.get(\"/posts/{post_id}\")\ndef read(post_id: int):\n    return {\"id\": post_id}",
+          "task": "在默认 FastAPI 应用中，访问 /posts/abc 会执行函数体吗？",
+          "solution": "不会。路径参数无法解析成整数，框架在调用前返回 422。"
+        },
+        "SQLite与SQLAlchemy数据库": {
+          "concept": "SQLite 是数据库引擎，SQLAlchemy 可以用表达式构造查询。绑定参数把数据与查询结构分开。",
+          "example": "row = conn.execute(\"SELECT title FROM posts WHERE id = ?\", (7,)).fetchone()",
+          "task": "为什么 (7,) 需要逗号？用 SQLAlchemy 怎么表达筛选？",
+          "solution": "单元素元组需要逗号。对表对象可用 select(posts.c.title).where(posts.c.id == 7)。"
+        },
+        "认证部署与安全基础": {
+          "concept": "认证识别调用者，授权检查其是否能操作目标。部署时让配置与源码分离，按请求核验资源归属。",
+          "example": "文章作者为 A，当前用户为 B，B 已成功登录。",
+          "task": "B 可以直接修改 A 的文章吗？应在哪里判断？",
+          "solution": "由服务端根据归属和权限策略判断，登录本身不授予编辑他人文章的权利。"
+        },
+        "HTML/CSS/JS速成(后端视角)": {
+          "concept": "HTML 提供结构，CSS 负责呈现，脚本绑定交互。服务端可以提供数据，也可以直接返回页面。",
+          "example": "<button id=\"more\">加载</button>\n<p id=\"status\"></p>",
+          "task": "点击按钮后把状态改成加载中，分别使用哪两个元素？",
+          "solution": "在 more 上监听 click，给 status 的 textContent 赋值。样式放在 CSS 中。"
+        },
+        "模板渲染与前后端联调": {
+          "concept": "服务端模板在返回前渲染数据，客户端请求在页面加载后取数。联调要核对字段名、响应类型和空值。",
+          "example": "服务端返回 {\"title\":\"笔记\"}，页面读取 data.name。",
+          "task": "标题为什么没显示？如何区分接口问题和渲染问题？",
+          "solution": "先在网络面板确认响应，再统一为 data.title。若模板渲染，检查传入模板的变量名。"
+        },
+        "调用第三方API与CORS": {
+          "concept": "浏览器按源限制脚本读取跨源响应。服务器之间的请求不受浏览器 CORS 检查，仍要处理认证、超时和错误。",
+          "example": "页面在 localhost:3000，接口在 localhost:8000。",
+          "task": "两者是否同源？为何命令行成功却无法在页面读取？",
+          "solution": "端口不同即跨源。检查浏览器的预检和响应头是否允许该页面的源。"
+        },
+        "复杂度分析": {
+          "concept": "复杂度描述输入增长时操作量的变化。依次访问每个元素一次是线性时间，嵌套遍历要看内层执行次数。",
+          "example": "for i in range(n):\n    for j in range(i):\n        visit(i, j)",
+          "task": "总访问次数和时间复杂度是什么？",
+          "solution": "次数为 n(n−1)/2，时间为 O(n²)，内层并非每次都执行 n 次。"
+        },
+        "数组哈希与双指针": {
+          "concept": "哈希表可以保存已见元素。有序数组则能用左右指针依据和的大小每次排除一个端点。",
+          "example": "数组 [1, 3, 6, 9]，寻找和为 9 的两个数。",
+          "task": "先比较首尾，下一步移动哪边？",
+          "solution": "1+9 过大，右移除 9。1+6 太小，左移除 1。最后得到 3 和 6。"
+        },
+        "链表与栈队列": {
+          "concept": "栈后进先出，队列先进先出。链表靠链接连接节点，双端队列可高效操作两端。",
+          "example": "from collections import deque\nq = deque([1, 2, 3])",
+          "task": "先执行 popleft 再执行 pop，剩下什么？",
+          "solution": "先移走队首 1，再移走队尾 3，只剩 2。"
+        },
+        "树与递归": {
+          "concept": "递归遍历把树拆成左右子树，空节点提供终止条件。每次调用应处理更小的子树。",
+          "example": "def size(t):\n    if t is None: return 0\n    return 1 + size(t.left) + size(t.right)",
+          "task": "根节点只有两个叶子时返回多少？怎样改成求高度？",
+          "solution": "节点数为 3。用 1 + max(size(t.left), size(t.right)) 代替求和并将函数改名为 height，递归调用也同步改名。"
+        },
+        "动态规划入门": {
+          "concept": "动态规划先定义状态和初值，再用较小状态构造答案。求走法数量时可按最后一步分类。",
+          "example": "每步走 1 或 2 级。f(0)=1，f(1)=1，f(n)=f(n−1)+f(n−2)。",
+          "task": "走到第 5 级有几种办法？能只保留两个状态吗？",
+          "solution": "依次得到 2、3、5、8。每轮只读前两个值，可用 a, b = b, a+b 更新。"
+        }
+      }
     },
     {
       "id": "javascript",
@@ -428,7 +624,199 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "浏览器控制台与第一个脚本": {
+          "concept": "浏览器控制台立即执行表达式，脚本文件可重复加载。区分程序主动打印的内容和控制台显示的返回值。",
+          "example": "console.log(2 + 3)",
+          "task": "为什么看到 5 后还可能看到 undefined？",
+          "solution": "5 是日志，undefined 是 log 的返回值。"
+        },
+        "变量与类型(LET/CONST)": {
+          "concept": "let 允许重新赋值，const 固定绑定。对象本身仍可以修改。",
+          "example": "const user = {score: 1};\nuser.score++;",
+          "task": "再执行 user = {} 有何结果？",
+          "solution": "属性可改成 2，但更换绑定会抛出 TypeError。",
+          "labs": [
+            1
+          ]
+        },
+        "运算符与条件循环": {
+          "concept": "严格相等不会隐式转换类型，循环中的过滤条件要考虑输入类型。",
+          "example": "for (const x of [0, \"0\", 1]) if (x !== 0) console.log(x);",
+          "task": "哪些值会输出？",
+          "solution": "字符串 0 和数字 1。只有数字 0 被排除。",
+          "labs": [
+            2,
+            4,
+            8
+          ]
+        },
+        "函数入门": {
+          "concept": "参数接收调用数据，return 将结果交给调用者。箭头函数的表达式体隐式返回。",
+          "example": "const twice = x => { x * 2 };",
+          "task": "为何 twice(4) 得不到 8？",
+          "solution": "花括号形成语句块，需写 return x * 2 或去掉花括号。",
+          "labs": [
+            5
+          ]
+        },
+        "数组与高阶函数(map/filter/reduce)": {
+          "concept": "filter 选取元素，map 逐项变换，reduce 通过累加器合并结果。",
+          "example": "[1,2,3].filter(x=>x>1).map(x=>x*2).reduce((a,b)=>a+b,0)",
+          "task": "列出每步结果。",
+          "solution": "先得到 [2,3]，再得到 [4,6]，最后得到 10。初值 0 也覆盖空数组。",
+          "labs": [
+            3,
+            6,
+            7
+          ]
+        },
+        "对象与解构": {
+          "concept": "对象解构按键取值，冒号可给局部变量换名。默认值只在属性为 undefined 时使用。",
+          "example": "const { score: n = 10 } = {score: 0};",
+          "task": "n 是多少？属性缺失呢？",
+          "solution": "0 会保留。属性缺失时取 10。"
+        },
+        "字符串与模板字面量": {
+          "concept": "模板字面量用反引号包围，插值会先计算表达式再转成文本。",
+          "example": "const n = 3;\nconst text = `合计 ${n * 8} 元`;",
+          "task": "如何让金额显示两位小数？",
+          "solution": "把插值表达式改成 (n * 8).toFixed(2)，显示 24.00。"
+        },
+        "DOM查询与事件处理": {
+          "concept": "querySelector 返回第一个匹配元素。监听器接收函数，事件发生时才调用。",
+          "example": "const b = document.querySelector(\"button\");\nb?.addEventListener(\"click\", () => console.log(\"ok\"));",
+          "task": "按钮不存在时发生什么？",
+          "solution": "查询得到 null，可选链跳过注册。检查脚本运行时 DOM 是否已创建。"
+        },
+        "闭包与this": {
+          "concept": "闭包保留词法环境。普通方法的 this 由调用形式决定，箭头函数沿用外层 this。",
+          "example": "const counter = () => { let n=0; return () => ++n };\nconst f = counter();",
+          "task": "连续调用 f 两次再调用 counter()() 会怎样？",
+          "solution": "依次得到 1、2、1。新的闭包拥有独立的 n。"
+        },
+        "原型与class": {
+          "concept": "class 的普通实例方法放在原型上。实例自身没有属性时会沿原型链查找。",
+          "example": "class A { read(){ return 1 } }\nconst a = new A();",
+          "task": "a.read 与另一个 A 实例的 read 是否为同一函数？",
+          "solution": "是，两个实例默认都从 A.prototype 读取方法。"
+        },
+        "Promise与async/await": {
+          "concept": "async 函数返回 Promise，await 暂停当前异步流程，后续同步代码可先执行。",
+          "example": "async function f(){ await 0; console.log(2) }\nf(); console.log(1);",
+          "task": "预测日志顺序。",
+          "solution": "先 1 后 2。await 后的继续执行排入微任务。"
+        },
+        "错误处理与调试": {
+          "concept": "try/catch 捕获当前流程抛出的错误。调试时保留错误类型和调用栈。",
+          "example": "try { JSON.parse(\"{\") } catch (e) { console.log(e.name) }",
+          "task": "会打印哪个错误类型？",
+          "solution": "SyntaxError。对象文本缺少完整键值和结束符。"
+        },
+        "ES6模块化": {
+          "concept": "模块通过 export 明确公开成员。具名导入使用相同名称，也可显式改名。",
+          "example": "// math.js\nexport const sum = (a,b) => a+b;",
+          "task": "从相邻文件用 add 名字导入。",
+          "solution": "import { sum as add } from \"./math.js\"。浏览器入口脚本要设为模块。"
+        },
+        "npm与工程配置": {
+          "concept": "package.json 描述依赖和脚本，锁文件记录解析后的版本树。",
+          "example": "\"scripts\": { \"test\": \"node --test\" }",
+          "task": "已有匹配锁文件，CI 如何安装并测试？",
+          "solution": "在可信项目中运行 npm ci，再运行 npm test。"
+        },
+        "Fetch与网络请求封装": {
+          "concept": "fetch 返回响应对象，HTTP 错误状态仍可能兑现 Promise。解析正文前先检查状态。",
+          "example": "const r = await fetch(\"/items\");\nif (!r.ok) throw Error(String(r.status));",
+          "task": "请求得到 404 时哪一步报错？",
+          "solution": "示例中的显式 throw 报错。网络连接失败则可能在 await 时直接拒绝。"
+        },
+        "本地存储与状态管理思想": {
+          "concept": "localStorage 存储字符串，结构化状态需序列化。恢复时要处理缺失和损坏的数据。",
+          "example": "localStorage.setItem(\"ids\", JSON.stringify([3,5]));",
+          "task": "如何取回数组并处理没有记录的情况？",
+          "solution": "JSON.parse(localStorage.getItem(\"ids\") ?? \"[]\")，损坏数据另用 try/catch 处理。"
+        },
+        "代码规范与调试工具": {
+          "concept": "断点允许在表达式运行前查看变量类型。先定位第一次偏离预期的赋值。",
+          "example": "const qty = \"2\";\nconsole.log(qty + 1);",
+          "task": "输出为何是 21？",
+          "solution": "qty 是字符串。先检查输入有效性再用 Number(qty) 转成数字。"
+        },
+        "表单校验与交互组件": {
+          "concept": "表单输入通常是文本。先验证，再更新界面和发送请求，服务端也要独立校验。",
+          "example": "<input type=\"number\" min=\"1\" required>",
+          "task": "空值和 0 各触发什么问题？",
+          "solution": "空值违反 required，0 低于 min。可用 checkValidity 检查。"
+        },
+        "SPA路由思想与渲染优化": {
+          "concept": "单页应用把地址映射到视图。程序更新历史和用户前进后退是不同入口。",
+          "example": "history.pushState({}, \"\", \"/books\");",
+          "task": "为何地址改变而内容未变？",
+          "solution": "pushState 不会自动渲染。主动调用渲染函数，并在 popstate 时同步视图。"
+        },
+        "组件化与简单框架概念(React/Vue)": {
+          "concept": "组件按职责拆分界面。共享状态放在共同父级，用属性向下传值，用回调或事件报告修改。",
+          "example": "列表和页头都显示已完成任务数。",
+          "task": "怎样避免两个计数不同步？",
+          "solution": "父级持有任务列表并派生计数，子组件只提交变更事件。"
+        },
+        "XSS防范与安全": {
+          "concept": "展示外部文本时使用文本节点，避免把用户内容当作 HTML 解析。",
+          "example": "title.textContent = post.title;",
+          "task": "标题包含尖括号会怎样？",
+          "solution": "按普通文字显示。需要富文本时另行使用经过维护的净化方案。"
+        },
+        "Node.js基础与文件操作": {
+          "concept": "Node 文件接口提供异步读写。指定编码得到文本，不指定编码通常得到 Buffer。",
+          "example": "import {readFile} from \"node:fs/promises\";\nconst s = await readFile(\"notes.txt\",\"utf8\");",
+          "task": "怎样统计非空行？",
+          "solution": "按换行拆分后 filter(line => line.trim()).length，读取错误在外层捕获。"
+        },
+        "Express路由与中间件": {
+          "concept": "Express 中间件按注册顺序执行，发送响应或调用 next 交给后续处理器。",
+          "example": "app.use((req,res,next)=>{ console.log(req.method); next() });",
+          "task": "删除 next 且没有发送响应会怎样？",
+          "solution": "请求会停在当前中间件，后面的路由收不到请求。"
+        },
+        "REST API设计与错误处理": {
+          "concept": "接口应区分输入无效、资源不存在和服务内部错误，用稳定字段返回可处理的信息。",
+          "example": "GET /items/7 → 数据库无此记录",
+          "task": "如何设计错误响应？",
+          "solution": "返回 404 与明确的错误码，例如 {\"code\":\"ITEM_NOT_FOUND\"}，不泄露内部栈。"
+        },
+        "数据库接入与部署": {
+          "concept": "数据库连接池复用连接，部署配置从运行环境读取。借出的连接要归还。",
+          "example": "const client = await pool.connect();",
+          "task": "查询失败后怎么确保连接被归还？",
+          "solution": "在 finally 中调用 client.release()，事务失败时先按需回滚。"
+        },
+        "复杂度分析": {
+          "concept": "扫描数组一次的工作量随长度线性增长，循环内再遍历全表可能变为平方级。",
+          "example": "xs.map(x => xs.filter(y => y===x).length)",
+          "task": "怎样减少重复扫描？",
+          "solution": "先用 Map 统计频次，再按原顺序查表，通常只需两次线性扫描。"
+        },
+        "数组与哈希": {
+          "concept": "Map 按键查值，适合记录索引或出现次数。注意下标 0 也有效。",
+          "example": "const pos = new Map([[\"a\",0]]);",
+          "task": "为何不能用 if(pos.get(\"a\")) 判断存在？",
+          "solution": "0 会转为假。用 pos.has(\"a\") 判断键是否存在。"
+        },
+        "栈队列与链表": {
+          "concept": "栈后进先出，队列先进先出。链表可通过节点引用连接元素。",
+          "example": "依次加入 A、B、C，再移除一项。",
+          "task": "栈与队列分别移除谁？",
+          "solution": "栈移除 C，队列移除 A。链式队列保留头尾引用便于两端操作。"
+        },
+        "递归与树": {
+          "concept": "树递归把每个子节点当作一棵新树。空子树返回零，避免继续访问属性。",
+          "example": "const size = n => n ? 1+size(n.left)+size(n.right) : 0;",
+          "task": "根有一个左孩子、没有其他节点，结果是多少？",
+          "solution": "左子树返回 1，右子树返回 0，合计 2。"
+        }
+      }
     },
     {
       "id": "typescript",
@@ -643,7 +1031,167 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "TS定位与JS的关系": {
+          "concept": "TypeScript 在编译阶段检查类型，生成的 JavaScript 通常不包含类型注解。",
+          "example": "function twice(x: number){ return x * 2 }",
+          "task": "接口返回的数据会自动通过类型校验吗？",
+          "solution": "不会。运行时仍要检查外部数据的实际结构。"
+        },
+        "安装与编译tsc": {
+          "concept": "tsc 可只检查类型或输出 JavaScript。项目模式读取 tsconfig。",
+          "example": "tsc --strict --noEmit main.ts",
+          "task": "为什么没有得到 main.js？",
+          "solution": "noEmit 禁止输出。去掉它即可生成代码，项目配置用 tsc -p 指定。"
+        },
+        "基础类型注解": {
+          "concept": "类型标注限制可赋的值。number 统一表示常见整数和浮点数。",
+          "example": "let count: number = 3;",
+          "task": "把输入框的 value 赋给 count 需要什么步骤？",
+          "solution": "先转为数字并检查有效性，原始 value 是字符串。",
+          "labs": [
+            1
+          ]
+        },
+        "类型推断与as断言": {
+          "concept": "推断从初始值获得类型，as 断言改变编译器看法，不执行转换。",
+          "example": "const v: unknown = \"7\";\nconst n = v as number;",
+          "task": "运行时 typeof n 是什么？",
+          "solution": "仍是 string。转换应显式使用 Number 并检查结果。"
+        },
+        "接口Interface与类型别名": {
+          "concept": "接口描述对象结构，类型别名还可组合联合、元组等类型。",
+          "example": "interface User { id: number }\ntype Result = User | null;",
+          "task": "只有 name 的对象能赋给 Result 吗？",
+          "solution": "不能，非空分支必须含数字 id。"
+        },
+        "联合类型与字面量类型": {
+          "concept": "字面量联合把状态限制在有限集合，减少拼写错误。",
+          "example": "type State = \"idle\" | \"busy\";",
+          "task": "如何支持失败状态，同时拒绝任意字符串？",
+          "solution": "在联合里增加字面量 \"error\"，保留其他限制。"
+        },
+        "函数类型与重载": {
+          "concept": "重载签名描述允许的调用，实际实现要覆盖这些输入输出。",
+          "example": "type Transform = (x: string) => number;",
+          "task": "写一个符合要求的长度函数。",
+          "solution": "const size: Transform = x => x.length。只有一种调用形式时无需重载。",
+          "labs": [
+            5
+          ]
+        },
+        "数组与元组类型": {
+          "concept": "数组表达同类序列，元组描述特定位置上的类型。",
+          "example": "const row: [string, number] = [\"甲\", 90];",
+          "task": "交换两个值为何报错？",
+          "solution": "第一个槽位要求字符串，第二个要求数值。可用 readonly 限制修改。",
+          "labs": [
+            3,
+            4,
+            6
+          ]
+        },
+        "泛型Generic": {
+          "concept": "泛型保留输入类型和返回类型之间的关系。",
+          "example": "function first<T>(xs: T[]): T | undefined { return xs[0] }",
+          "task": "传入 string[] 时返回类型是什么？",
+          "solution": "string 或 undefined。空数组没有首项。"
+        },
+        "类型收窄与守卫": {
+          "concept": "类型守卫通过运行时判断排除不适用的类型。",
+          "example": "function show(x: string | number) {\n  if (typeof x === \"string\") return x.trim();\n  return x.toFixed(2);\n}",
+          "task": "第二个 return 为什么可以使用 toFixed？",
+          "solution": "字符串分支已经返回，剩下的类型只有 number。"
+        },
+        "枚举与常量断言": {
+          "concept": "as const 保留字面量并给对象属性加只读约束。枚举提供具名成员。",
+          "example": "const Level = {Low: 1, High: 2} as const;",
+          "task": "如何得到值联合 1 或 2？",
+          "solution": "用 typeof Level[keyof typeof Level] 取所有属性的值类型。"
+        },
+        "可选链与空值合并": {
+          "concept": "可选链遇到空值时停止访问，空值合并只替换 null 和 undefined。",
+          "example": "const n = user?.score ?? 10;",
+          "task": "score 为 0 或 user 缺失分别怎样？",
+          "solution": "前者保留 0，后者得到 10。",
+          "labs": [
+            7
+          ]
+        },
+        "映射类型与infer": {
+          "concept": "映射类型遍历属性键，infer 在条件类型中提取匹配的类型部分。",
+          "example": "type Item<T> = T extends Array<infer U> ? U : never;",
+          "task": "Item<number[]> 是什么？如何复制 T 的属性？",
+          "solution": "得到 number。复制可写 { [K in keyof T]: T[K] }。"
+        },
+        "工具类型Partial/Pick/Omit": {
+          "concept": "Pick 选键，Omit 排除键，Partial 将字段改为可选。",
+          "example": "type User = { id:number; name:string; age:number };",
+          "task": "设计允许部分更新、禁止声明 id 的类型。",
+          "solution": "Partial<Omit<User,\"id\">>。运行时收到的数据仍需检查允许的字段。"
+        },
+        "条件类型": {
+          "concept": "条件类型按可赋值关系选择分支。裸类型参数遇到联合时通常逐项分发。",
+          "example": "type OnlyText<T> = T extends string ? T : never;",
+          "task": "OnlyText<\"A\" | 2> 的结果是什么？",
+          "solution": "结果为 \"A\"，数字分支变成 never 并从联合中消失。"
+        },
+        "声明文件.d.ts": {
+          "concept": "声明文件向类型检查器描述外部实现，本身不提供可执行代码。",
+          "example": "declare function readScore(): number;",
+          "task": "只有这份声明能运行 readScore 吗？",
+          "solution": "不能。还要加载实际实现，且返回值应与声明一致。"
+        },
+        "tsconfig配置详解": {
+          "concept": "tsconfig 决定检查规则、目标语法和包含范围。strict 开启一组严格检查。",
+          "example": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true}}",
+          "task": "如何按当前目录的项目配置执行检查？",
+          "solution": "运行 tsc -p .。显式传入源文件会采用另一种编译入口。"
+        },
+        "ESLint+Prettier": {
+          "concept": "ESLint 分析代码规则，Prettier 统一格式。两者都不能替代类型检查。",
+          "example": "CI 先运行格式检查，再运行 lint 和 tsc。",
+          "task": "格式检查通过就能保证类型正确吗？",
+          "solution": "不能。仍需执行 tsc --noEmit，并让格式与规则配置避免冲突。"
+        },
+        "模块系统与打包": {
+          "concept": "模块导入连接文件，打包工具生成目标环境可加载的产物。纯类型导入在编译后移除。",
+          "example": "import type { User } from \"./user\";",
+          "task": "能否在运行时执行 new User()？",
+          "solution": "不能。构造器必须以运行时值导入，接口本身也没有构造器。"
+        },
+        "与React/Vue结合": {
+          "concept": "组件属性类型约定父子组件之间传递的数据和事件。",
+          "example": "type Props = { count:number; onChange:(n:number)=>void };",
+          "task": "为什么不能把输入框的原始字符串直接传给 onChange？",
+          "solution": "约定参数是数字。先解析并验证，再调用回调。"
+        },
+        "前后端共享类型": {
+          "concept": "共享类型可以统一编译期契约，跨网络的数据还要考虑序列化形式。",
+          "example": "服务端使用 Date，JSON 响应是日期字符串。",
+          "task": "客户端能立即调用 getTime 吗？",
+          "solution": "不能。传输类型使用 string，验证后再构造日期对象。"
+        },
+        "第三方库类型处理": {
+          "concept": "第三方库可能自带类型或使用独立声明包。先检查版本与导出形式，再补缺失声明。",
+          "example": "库返回一个未知结构的配置对象。",
+          "task": "临时声明用 unknown 还是 any 更合适？",
+          "solution": "unknown 要求使用前收窄类型，能保留后续检查。"
+        },
+        "严格模式迁移": {
+          "concept": "严格模式迁移应先处理边界处的空值和隐式类型，再逐步收紧内部接口。",
+          "example": "const item = rows.find(r => r.id === id);",
+          "task": "读取 item.name 前应处理什么？",
+          "solution": "没有匹配项时为 undefined。先判断、返回明确结果或展示缺省值。"
+        },
+        "类型测试与维护": {
+          "concept": "类型测试可同时覆盖合法调用和应当失败的调用。预期错误消失时也应被发现。",
+          "example": "// @ts-expect-error 只接受数字\ntwice(\"3\");",
+          "task": "若函数以后允许字符串，这个测试会怎样？",
+          "solution": "指令变成未使用，编译器报错，提示更新约定或测试。"
+        }
+      }
     },
     {
       "id": "java",
@@ -858,7 +1406,205 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "JDK安装与第一个程序": {
+          "concept": "JDK 包含编译器和运行工具。先把源文件编译为字节码，再用类名运行入口。",
+          "example": "public class Main { public static void main(String[] args){ System.out.println(\"Hi\"); } }",
+          "task": "保存为哪个文件？怎样编译运行？",
+          "solution": "保存为 Main.java，运行 javac Main.java，再运行 java Main。"
+        },
+        "变量与基本类型": {
+          "concept": "两个整数相除得到整数商，赋给浮点变量也无法恢复已经丢失的小数。",
+          "example": "double x = 5 / 2;",
+          "task": "如何得到 2.5？",
+          "solution": "写成 5.0 / 2 或 (double)5 / 2，让浮点运算先发生。",
+          "labs": [
+            1
+          ]
+        },
+        "运算符与流程控制": {
+          "concept": "短路与从左到右求值，左边为假时跳过右边。",
+          "example": "if (s != null && s.length() > 0) use(s);",
+          "task": "交换两个判断有何风险？",
+          "solution": "当 s 为 null 时会先访问长度，抛出空指针异常。",
+          "labs": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "数组与字符串": {
+          "concept": "数组用 length 字段获取长度，字符串使用 length() 方法。",
+          "example": "String[] words = {\"red\", \"blue\"};",
+          "task": "如何得到单词数和第二个单词的长度？",
+          "solution": "words.length 是 2，words[1].length() 是 4。",
+          "labs": [
+            3,
+            7
+          ]
+        },
+        "类与对象基础": {
+          "concept": "类定义实例的字段和行为，new 创建对象，引用变量可以指向同一实例。",
+          "example": "Box a = new Box(); Box b = a; b.n = 7;",
+          "task": "如果 n 是实例字段，a.n 是多少？",
+          "solution": "7。赋值复制了引用，两个变量指向同一对象。"
+        },
+        "方法与封装": {
+          "concept": "封装让类控制状态变化。公开方法可以在修改私有字段前检查约束。",
+          "example": "private int balance;\npublic void deposit(int n){ if(n > 0) balance += n; }",
+          "task": "传入负数后余额如何变化？怎样让调用者知道失败？",
+          "solution": "余额不变。可返回布尔结果或抛出参数异常。",
+          "labs": [
+            5
+          ]
+        },
+        "继承与多态": {
+          "concept": "父类型变量可持有子类对象。被覆盖的实例方法按实际对象类型分派。",
+          "example": "Animal a = new Cat(); a.speak();",
+          "task": "Cat 覆写了 speak，会调用哪个版本？",
+          "solution": "调用 Cat 的实现。使用 @Override 可帮助检查签名。"
+        },
+        "接口与抽象类": {
+          "concept": "接口约定能力，抽象类可提供共用状态和构造逻辑。一个类可以实现多个接口。",
+          "example": "class FileStore extends Store implements Readable, Writable",
+          "task": "哪部分提供共同父类型？",
+          "solution": "Store 是父类，另外两个接口声明读写能力。"
+        },
+        "集合框架 List/Map/Set": {
+          "concept": "List 保留顺序和重复值，Set 去重，Map 按键关联值。",
+          "example": "输入 [\"a\",\"b\",\"a\"]",
+          "task": "保留原始记录、求唯一数、统计次数分别选什么？",
+          "solution": "用 List 保存全部三项，Set 得到两种值，Map 存 a 为 2、b 为 1。"
+        },
+        "泛型": {
+          "concept": "泛型把元素类型带到编译期，读取时通常无需手动转换。",
+          "example": "List<Integer> ids = new ArrayList<>();",
+          "task": "为何不能用 List<int>？",
+          "solution": "泛型参数要求引用类型，使用包装类 Integer，基本值可自动装箱。"
+        },
+        "异常体系": {
+          "concept": "受检异常需捕获或声明。捕获应从更具体的类型开始。",
+          "example": "try { read(); } catch (Exception e) { ... }",
+          "task": "还能在后面补 catch(IOException e) 吗？",
+          "solution": "不能。前面的父类已覆盖该异常，应把具体处理放在前面。"
+        },
+        "IO与try-with-resources": {
+          "concept": "资源实现 AutoCloseable 后可由 try-with-resources 负责关闭。",
+          "example": "try (var in = Files.newBufferedReader(path)) { return in.readLine(); }",
+          "task": "在块内提前返回会泄漏读取器吗？",
+          "solution": "正常返回或异常退出时都会尝试关闭，用多个资源时按声明逆序关闭。"
+        },
+        "多线程与线程安全": {
+          "concept": "共享变量的自增包含读、改、写。多个线程可能读到相同旧值，导致更新丢失。",
+          "example": "count++;",
+          "task": "只加 volatile 是否足够？",
+          "solution": "不足。可用 AtomicInteger.incrementAndGet() 或在共同的锁内完成更新。"
+        },
+        "Lambda与Stream": {
+          "concept": "流的中间操作描述转换，终止操作触发求值。",
+          "example": "List.of(1,2,3).stream().filter(x -> x>1).mapToInt(x -> x*2).sum()",
+          "task": "终止操作是什么？结果多少？",
+          "solution": "sum 是终止操作，保留 2 和 3 后翻倍求和为 10。"
+        },
+        "Maven/Gradle基础": {
+          "concept": "构建工具管理依赖、编译和测试。Maven 采用生命周期，Gradle 组织任务。",
+          "example": "项目含 pom.xml，另一个项目含 build.gradle。",
+          "task": "如何分别执行测试？",
+          "solution": "前者用 mvn test，后者用项目的 Gradle Wrapper 运行 test。"
+        },
+        "JUnit单元测试": {
+          "concept": "JUnit 使用测试方法和断言比较期望与实际结果。",
+          "example": "@Test void edge(){ assertTrue(pass(60)); }",
+          "task": "怎样补充未达及格线的情况？",
+          "solution": "增加 assertFalse(pass(59))，并确保两次测试不依赖共享可变状态。"
+        },
+        "JVM内存与GC概念": {
+          "concept": "垃圾回收关注从根对象是否还能到达对象。集合持续持有引用时，业务不用的对象仍可能存活。",
+          "example": "静态列表不断保存每个请求对象。",
+          "task": "为何显式请求 GC 也未必降内存？",
+          "solution": "列表仍能到达这些对象。需要限制缓存大小并移除过期引用。"
+        },
+        "常见设计模式": {
+          "concept": "策略模式把可替换的算法封装成统一接口，调用方只依赖约定。",
+          "example": "同一个订单分别使用会员折扣和节日折扣。",
+          "task": "哪部分适合抽取为策略？",
+          "solution": "定义计算价格的方法，分别实现折扣规则，由订单服务接收选中的实现。"
+        },
+        "HTTP与REST概念": {
+          "concept": "HTTP 请求方法表达操作意图，路径定位资源。",
+          "example": "GET /students/7",
+          "task": "如果要在集合中创建学生，方法和成功状态如何选？",
+          "solution": "POST /students，创建成功通常返回 201 并提供新资源位置。"
+        },
+        "Spring Boot入门与MVC": {
+          "concept": "Spring MVC 将请求映射到控制器，业务逻辑通常交给服务层。",
+          "example": "@GetMapping(\"/students/{id}\")\nStudent read(@PathVariable long id){ return service.read(id); }",
+          "task": "路径中的 7 在哪里变成数字？",
+          "solution": "框架绑定路径变量时按参数类型转换，方法接收 long。"
+        },
+        "MyBatis/JPA数据库操作": {
+          "concept": "MyBatis 侧重显式 SQL 映射，JPA 以实体和持久化上下文组织数据操作。",
+          "example": "按主键查询 Student，可能没有记录。",
+          "task": "JPA 仓库返回 Optional 时怎样处理缺失？",
+          "solution": "用 orElseThrow 等显式处理空结果，再在接口层映射成 404。"
+        },
+        "事务与参数校验": {
+          "concept": "参数校验拦截无效输入，事务保证多步写入的一致性，两个环节解决不同问题。",
+          "example": "扣减库存成功，保存订单失败。",
+          "task": "怎样避免只扣库存？",
+          "solution": "让两次写入参与同一事务，确保失败触发回滚。数量约束在写入前检查。"
+        },
+        "Thymeleaf模板": {
+          "concept": "Thymeleaf 将模型数据填入 HTML，th:text 会对文本转义。",
+          "example": "<span th:text=\"${student.name}\"></span>",
+          "task": "控制器应向模型添加哪个名字？",
+          "solution": "添加 student 对象，模板再读取它的 name 属性。"
+        },
+        "REST接口设计与跨域": {
+          "concept": "浏览器的源由协议、主机与端口组成。跨源请求要满足服务端设定的允许规则。",
+          "example": "页面使用 5173 端口，接口使用 8080。",
+          "task": "同一主机是否足够？",
+          "solution": "不够，端口不同。开发时可用同源开发代理，或明确允许相应来源。"
+        },
+        "前端页面联调": {
+          "concept": "联调时按请求地址、状态、响应体、页面绑定依次定位。",
+          "example": "接口响应 {\"items\":[{\"id\":1}]}，页面直接遍历整个响应对象。",
+          "task": "应遍历哪里？",
+          "solution": "读取响应中的 items 数组，并处理空数组和失败状态。"
+        },
+        "复杂度分析": {
+          "concept": "两层独立的 n 次循环会执行 n² 次内部操作。",
+          "example": "for(int i=0;i<n;i++) for(int j=0;j<n;j++) visit(i,j);",
+          "task": "规模翻倍，访问次数怎样变化？",
+          "solution": "约为原来的四倍，时间复杂度为 O(n²)。"
+        },
+        "数组与哈希": {
+          "concept": "哈希表能将值关联到出现次数，避免每次再扫描数组。",
+          "example": "freq.merge(x, 1, Integer::sum);",
+          "task": "连续处理 2、3、2 后键 2 的值是多少？",
+          "solution": "首次建立为 1，再遇到时加 1，最终为 2。"
+        },
+        "链表与栈队列": {
+          "concept": "Deque 支持两端操作。栈在同一端进出，队列在不同端进出，链表可用于实现双端结构。",
+          "example": "先 addLast(1) 再 addLast(2)。",
+          "task": "removeFirst 和 removeLast 分别会先得到谁？",
+          "solution": "独立测试时前者得到 1，后者得到 2。"
+        },
+        "树与递归": {
+          "concept": "树高可定义为根到最深叶子的节点数。空树高度为 0。",
+          "example": "height(t) = 1 + max(height(left), height(right))",
+          "task": "左右子树高度为 2 与 4 时根的高度是多少？",
+          "solution": "为 5。递归遇到空引用时先返回 0。"
+        },
+        "动态规划入门": {
+          "concept": "动态规划用已求出的状态消除重复递归。",
+          "example": "dp[0]=1，dp[1]=1，dp[i]=dp[i-1]+dp[i-2]",
+          "task": "求 dp[4] 并说明填表方向。",
+          "solution": "从小到大计算 2、3、5，保证依赖项已存在。"
+        }
+      }
     },
     {
       "id": "c",
@@ -1073,7 +1819,81 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "变量与格式化输出": {
+          "concept": "printf 的格式要与实参类型对应。%d 用于 int，%.2f 把浮点数显示为两位小数。",
+          "example": "int n=3; printf(\"%d %.2f\",n,n/2.0);",
+          "task": "两项分别输出什么？若改成 n/2 后再转 double 呢？",
+          "solution": "原来是 3 和 1.50。先做整数除法再转为 double 只剩 1.00。",
+          "labs": [
+            1
+          ]
+        },
+        "条件与循环": {
+          "concept": "for 在每轮前检查条件，循环体可用 if 筛选需要计算的元素。",
+          "example": "int s=0; for(int i=1;i<=4;i++) if(i%2==0) s+=i;",
+          "task": "改成 i<4 后总和如何变化？",
+          "solution": "由 6 变成 2，最后一轮不再处理 4。",
+          "labs": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "数组下标": {
+          "concept": "数组首元素下标为 0。C 的下标运算不会替程序验证有效范围。",
+          "example": "int a[]={5,8,9};",
+          "task": "如何在当前作用域计算元素个数，最后一个下标是多少？",
+          "solution": "sizeof a / sizeof a[0] 得到 3，最后下标为 2。传入函数后需另外提供长度。",
+          "labs": [
+            3
+          ]
+        },
+        "函数传参": {
+          "concept": "C 函数按值传参，传递地址的副本可以让函数通过指针修改原对象。",
+          "example": "void bump(int *p){ ++*p; }\nint x=7; bump(&x);",
+          "task": "调用后 x 为多少？",
+          "solution": "解引用访问 x 所在位置，结果为 8。调用时要提供有效地址。",
+          "labs": [
+            5
+          ]
+        },
+        "指针与字符串": {
+          "concept": "C 字符串以空字符结束。字符数组的容量包含终止位置，strlen 只计终止符之前的字节。",
+          "example": "char word[]=\"cat\";",
+          "task": "sizeof word 和 strlen(word) 各是多少？",
+          "solution": "分别是 4 和 3。指向它的指针本身不携带数组长度。",
+          "labs": [
+            7
+          ]
+        },
+        "结构体与枚举": {
+          "concept": "枚举为状态命名，结构体将多个字段组合为记录。",
+          "example": "enum State { OPEN, DONE };\nstruct Task { int id; enum State state; };",
+          "task": "声明编号 2 的已完成任务。",
+          "solution": "struct Task t = {2, DONE}，可通过 t.state 读取状态。"
+        },
+        "动态内存与释放": {
+          "concept": "动态分配的存储由程序管理。检查申请结果，明确由谁释放，释放后停止访问。",
+          "example": "int *a = malloc(4 * sizeof *a);",
+          "task": "使用前和使用后分别需要做什么？",
+          "solution": "先检查 a 是否为空，成功后初始化再读取。用完调用 free(a)，避免其他别名继续使用。"
+        },
+        "文件读写": {
+          "concept": "fopen 返回文件指针或空指针。fgets 最多读取缓冲区容量减一的字节并添加终止符。",
+          "example": "char line[80];\nwhile(fgets(line,sizeof line,f)) puts(line);",
+          "task": "为何可能多出空行？",
+          "solution": "fgets 可能保留换行，puts 又追加换行。可用 fputs(line,stdout)，结束后检查错误并关闭文件。"
+        },
+        "编译与链接": {
+          "concept": "编译生成目标文件，链接解析不同文件中的符号。头文件里的声明不能替代函数实现。",
+          "example": "gcc -c main.c util.c",
+          "task": "得到什么文件？怎样生成程序？",
+          "solution": "得到 main.o 和 util.o。继续执行 gcc main.o util.o -o app。"
+        }
+      }
     },
     {
       "id": "cpp",
@@ -1289,7 +2109,183 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "编译型语言概念与HelloWorld": {
+          "concept": "编译器把源文件转换为目标代码，链接器把依赖组合成可执行程序。",
+          "example": "#include <iostream>\nint main(){ std::cout << \"Hello\"; }",
+          "task": "如何用 g++ 生成名为 hello 的程序？",
+          "solution": "g++ -std=c++17 main.cpp -o hello，运行后输出 Hello。"
+        },
+        "变量与基本类型": {
+          "concept": "auto 依照初始化表达式推断类型。整数除法先计算，之后再赋值。",
+          "example": "auto n = 7 / 2;",
+          "task": "n 是什么类型？如何得到 3.5？",
+          "solution": "n 是 int，写成 7.0 / 2 会得到 double。",
+          "labs": [
+            1
+          ]
+        },
+        "输入输出与运算符": {
+          "concept": "输入流可用提取运算符依次读取字段，读取失败时流状态改变。",
+          "example": "int x; while (std::cin >> x) std::cout << x*2 << ' ';",
+          "task": "输入 2 3 a 4 会打印什么？",
+          "solution": "打印 4 和 6，读到 a 时提取整数失败并退出循环。"
+        },
+        "条件与循环": {
+          "concept": "循环的继续条件在每轮开始前检查，边界决定执行次数。",
+          "example": "int s=0; for(int i=0;i<5;++i) if(i%2==0) s+=i;",
+          "task": "哪些数被加入？",
+          "solution": "0、2、4 共计 6。5 不在范围内。",
+          "labs": [
+            2,
+            4,
+            8
+          ]
+        },
+        "数组与字符串": {
+          "concept": "数组按下标定位。std::string 管理自身长度，substr 的第二个参数是长度。",
+          "example": "std::string s=\"spring\"; auto part=s.substr(1,3);",
+          "task": "part 的值是什么？",
+          "solution": "从下标 1 取三个字符，得到 pri。",
+          "labs": [
+            3
+          ]
+        },
+        "函数与引用传参": {
+          "concept": "值参数是副本，非 const 左值引用能直接修改调用者对象。",
+          "example": "void bump(int& x){ ++x; }",
+          "task": "传入值为 3 的变量后得到多少？去掉 & 呢？",
+          "solution": "保留引用时为 4，按值传递时原变量仍为 3。",
+          "labs": [
+            5,
+            7
+          ]
+        },
+        "指针基础": {
+          "concept": "指针保存地址，* 访问目标，& 取得对象地址。访问前要保证目标仍然存在。",
+          "example": "int n=5; int* p=&n; *p=9;",
+          "task": "n 变成多少？可否返回局部 n 的地址供外部使用？",
+          "solution": "变为 9。局部对象离开作用域后已失效，不能继续访问。"
+        },
+        "结构体与枚举": {
+          "concept": "结构体把相关字段组合起来，作用域枚举限制状态取值。",
+          "example": "enum class State { Open, Done };\nstruct Task { int id; State state; };",
+          "task": "构造编号 7 的已完成任务。",
+          "solution": "Task t{7, State::Done}，显式枚举名能区分其他类型的状态。"
+        },
+        "类与RAII资源管理": {
+          "concept": "RAII 把资源寿命绑定到对象寿命，离开作用域时析构函数负责释放。",
+          "example": "{ std::ifstream in(\"notes.txt\"); read(in); }",
+          "task": "read 抛出异常且栈展开时文件如何处理？",
+          "solution": "in 析构时会关闭关联的文件，正常退出也一样。"
+        },
+        "智能指针 unique/shared_ptr": {
+          "concept": "unique_ptr 表示独占所有权，shared_ptr 允许多个所有者共同管理对象。",
+          "example": "auto a=std::make_unique<int>(7);",
+          "task": "如何把所有权转给 b？",
+          "solution": "auto b=std::move(a) 。转移后 a 为空，不能再解引用。"
+        },
+        "STL容器vector/map/set": {
+          "concept": "vector 保持顺序，map 按键组织关联值，set 保存唯一键。",
+          "example": "记录浏览顺序、每页次数和不同页面集合。",
+          "task": "为三个需求各选一个容器。",
+          "solution": "依次选择 vector、map 和 set。只需要计数时 map 的键也可表示不同页面。",
+          "labs": [
+            6
+          ]
+        },
+        "迭代器与算法库": {
+          "concept": "迭代器区间通常包含起点但不包含终点。算法返回 end 表示未找到。",
+          "example": "auto it=std::find(xs.begin(),xs.end(),7);",
+          "task": "读取 *it 之前检查什么？",
+          "solution": "先确认 it != xs.end()。空容器也适用。"
+        },
+        "模板入门": {
+          "concept": "函数模板把类型作为参数，调用时由实参推导。",
+          "example": "template<class T> T twice(T n){ return n+n; }",
+          "task": "调用 twice(std::string(\"ab\")) 会怎样？",
+          "solution": "T 是 std::string，加法拼接得到 abab。"
+        },
+        "头文件与多文件组织": {
+          "concept": "头文件放声明供多个源文件共享，普通非内联函数的定义一般只放一份。",
+          "example": "math.h 声明 int add(int,int)，math.cpp 提供定义。",
+          "task": "只编译并链接调用者会发生什么？",
+          "solution": "编译可通过，但缺少实现时链接失败，需把 math.cpp 也加入构建。"
+        },
+        "Makefile/CMake概念": {
+          "concept": "Makefile 描述依赖与命令，CMake 可根据目标生成构建系统。",
+          "example": "add_executable(app main.cpp math.cpp)",
+          "task": "新增实现文件 io.cpp 应放在哪？",
+          "solution": "把它加入 app 的源列表或用 target_sources 添加到同一目标。"
+        },
+        "单元测试思路": {
+          "concept": "单元测试将业务函数与输入输出分离，覆盖正常值和边界。",
+          "example": "函数 clamp 将数字限制在 0 到 100。",
+          "task": "为两端各选内外测试值。",
+          "solution": "-1、0、100、101 应得到 0、0、100、100。"
+        },
+        "内存泄漏排查(Valgrind概念)": {
+          "concept": "动态分配的对象必须有明确所有者。泄漏检查工具可以指出未释放分配的调用位置。",
+          "example": "int* p=new int(1); p=nullptr;",
+          "task": "若没有其他指针，为什么出现泄漏？",
+          "solution": "最后一个地址丢失，对象仍存在。改用局部对象或智能指针管理。"
+        },
+        "文件与流处理": {
+          "concept": "getline 按行读取，格式化提取通常会把行尾换行留给下一次读取。",
+          "example": "std::cin >> n; std::getline(std::cin,line);",
+          "task": "为什么 line 可能为空？",
+          "solution": "读取 n 后紧接换行。若要转到下一行，先忽略当前行剩余内容。"
+        },
+        "并发线程thread": {
+          "concept": "线程对象需要明确的结束策略。join 等待工作线程结束，不能消除工作线程之间的数据竞争。",
+          "example": "std::thread t(work); t.join();",
+          "task": "主线程在哪一步等候？",
+          "solution": "在 join 等候。若多线程修改同一状态还需同步。"
+        },
+        "网络编程概念": {
+          "concept": "TCP 提供有序字节流，应用要自己划分消息边界。",
+          "example": "发送方先写 ABC 再写 DEF。",
+          "task": "接收方一定读取两次且每次三字节吗？",
+          "solution": "不一定。可约定长度前缀并循环收齐消息。"
+        },
+        "性能优化技巧": {
+          "concept": "性能改进先测量瓶颈。已知大致元素数时可提前预留连续存储空间。",
+          "example": "std::vector<int> xs; xs.reserve(100);",
+          "task": "此时可以直接写 xs[0] 吗？",
+          "solution": "不可以。容量不等于大小，先 push_back 或 resize。"
+        },
+        "复杂度分析": {
+          "concept": "二分查找每次排除约一半候选范围。",
+          "example": "在有序 vector 中查找 1024 个元素的目标。",
+          "task": "连续缩小十次大约剩多少候选项？",
+          "solution": "约一项。比较次数按对数增长。"
+        },
+        "STL在算法中的应用": {
+          "concept": "lower_bound 在已排序序列中定位第一个不小于目标的元素。",
+          "example": "序列 [1,3,3,7]，目标 3。",
+          "task": "返回哪个下标？如何求出现次数？",
+          "solution": "返回 1。用 upper_bound 减去 lower_bound 可得 2。"
+        },
+        "链表与栈队列": {
+          "concept": "链表节点通过指针相连。栈和队列规定插入与移除的顺序。",
+          "example": "顺序压入 2、4、6。",
+          "task": "分别作为栈和队列时，下一次移除谁？",
+          "solution": "栈移除 6，队列移除 2。"
+        },
+        "树与图入门": {
+          "concept": "普通图可能有环，遍历时记录已访问节点能防止重复入队。",
+          "example": "无向边 A—B，B—C，C—A。",
+          "task": "从 A 广度遍历，何时标记节点？",
+          "solution": "首次入队时标记，避免多条边将同一节点重复加入。"
+        },
+        "动态规划入门": {
+          "concept": "动态规划把前缀的最优结果保存下来。最大连续子数组可以维护以当前位置结尾的最大和。",
+          "example": "end = max(x, end + x)，首项初始化为首元素。",
+          "task": "处理 [-2,3,-1,4] 的最大和是多少？",
+          "solution": "各位置状态为 -2、3、2、6，全局最大值为 6。"
+        }
+      }
     },
     {
       "id": "csharp",
@@ -1505,7 +2501,80 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "顶级语句与类型": {
+          "concept": "顶级语句允许直接编写程序入口。var 在编译时推断具体类型，后续赋值仍要兼容。",
+          "example": "var qty = 3; Console.WriteLine(qty*2);",
+          "task": "随后能给 qty 赋字符串吗？",
+          "solution": "不能，推断为 int。示例输出 6。",
+          "labs": [
+            1
+          ]
+        },
+        "条件表达式": {
+          "concept": "条件表达式根据布尔条件只计算选中的分支，可直接用作赋值。",
+          "example": "var label = score >= 60 ? \"通过\" : \"补考\";",
+          "task": "score 为 60 和 59 时分别是什么？",
+          "solution": "60 选择通过，59 选择补考，等号决定边界。",
+          "labs": [
+            2
+          ]
+        },
+        "数组与循环": {
+          "concept": "数组具有固定长度。foreach 适合逐项读取，按位置修改可使用 for。",
+          "example": "int[] xs={2,5}; foreach(var x in xs) Console.WriteLine(x);",
+          "task": "如何把每项翻倍并写回？",
+          "solution": "用 for(int i=0;i<xs.Length;i++) xs[i]*=2，结果为 4 和 10。",
+          "labs": [
+            3,
+            4
+          ]
+        },
+        "类与属性": {
+          "concept": "属性可以限制外部写入，把更新规则留在类内。",
+          "example": "public int Pages { get; private set; }",
+          "task": "调用者如何增加页数又不允许任意改写？",
+          "solution": "在类内提供检查参数的公共方法，例如 Read(int n)，验证后再更新 Pages。"
+        },
+        "接口与泛型": {
+          "concept": "泛型接口抽象元素类型和可用操作，让调用者不依赖具体容器。",
+          "example": "int Total(IEnumerable<int> xs) => xs.Sum();",
+          "task": "数组和 List<int> 都能传入吗？",
+          "solution": "都实现了 IEnumerable<int>，函数只需要遍历整数。"
+        },
+        "可空引用类型": {
+          "concept": "可空引用类型标注可能缺失的引用，编译器会提醒潜在空访问。",
+          "example": "string? name = null;\nint n = name?.Length ?? 0;",
+          "task": "name 是空字符串时 n 是否能区分缺失？",
+          "solution": "两种情况都是 0。要区分可以保留 int? 或用负数作为默认值。",
+          "labs": [
+            7
+          ]
+        },
+        "LINQ 查询": {
+          "concept": "LINQ 的 Where 过滤，Select 投影，ToList 立即生成快照。",
+          "example": "var q = new[]{1,2,3}.Where(x=>x>1).Select(x=>x*x);",
+          "task": "调用 q.ToList() 得到什么？",
+          "solution": "得到 4 和 9。定义查询时通常尚未枚举源序列。",
+          "labs": [
+            6,
+            8
+          ]
+        },
+        "Task 与异步": {
+          "concept": "Task 表示异步操作，await 获取完成结果。相互独立的任务可以先启动再一起等待。",
+          "example": "var a=ReadA(); var b=ReadB(); await Task.WhenAll(a,b);",
+          "task": "若 B 依赖 A 的结果应怎样处理？",
+          "solution": "先 await ReadA()，再将返回值传给 ReadB，依赖关系要求顺序执行。"
+        },
+        "JSON 序列化": {
+          "concept": "System.Text.Json 在对象与 JSON 之间转换。属性命名策略会影响接口字段。",
+          "example": "var json = JsonSerializer.Serialize(new { Pages=12 });",
+          "task": "默认情况下字段名是什么？怎样改成小写开头？",
+          "solution": "默认是 Pages。可配置 JsonNamingPolicy.CamelCase 生成 pages。"
+        }
+      }
     },
     {
       "id": "go",
@@ -1720,7 +2789,187 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "安装与第一个程序": {
+          "concept": "可执行程序使用 main 包和 main 函数。go run 可以编译并立即运行指定文件。",
+          "example": "package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"Hi\") }",
+          "task": "如何检查安装并运行 main.go？",
+          "solution": "先执行 go version，再执行 go run main.go。"
+        },
+        "变量与类型": {
+          "concept": "函数内的短声明从初始值推断类型，已有变量可以使用普通赋值更新。",
+          "example": "n := 3\nn = n + 2",
+          "task": "再独立写 n := 6 为什么失败？",
+          "solution": "同一作用域内的短声明至少要引入一个新变量。",
+          "labs": [
+            1
+          ]
+        },
+        "控制流与循环": {
+          "concept": "for 可组合初始化、条件和轮末更新，也可以只保留条件。",
+          "example": "n:=1\nfor n<10 { n*=2 }",
+          "task": "最终 n 是多少？",
+          "solution": "依次取 2、4、8、16，下一轮不再满足条件。",
+          "labs": [
+            2,
+            4,
+            8
+          ]
+        },
+        "函数与多返回值": {
+          "concept": "函数可以返回多个值，调用处按顺序接收。",
+          "example": "func split(n int)(int,int){ return n/60,n%60 }",
+          "task": "如何只取得 125 分钟剩余的分钟数？",
+          "solution": "用 _, m := split(125)，m 为 5。",
+          "labs": [
+            5
+          ]
+        },
+        "数组/切片/映射": {
+          "concept": "数组长度属于类型，切片描述底层数组的一段，映射按键取值。",
+          "example": "m := map[string]int{\"a\":0}\nv, ok := m[\"b\"]",
+          "task": "如何区分不存在和存在但为 0？",
+          "solution": "v 都可能是 0，第二个返回值 ok 表示键是否存在。",
+          "labs": [
+            3,
+            6,
+            7
+          ]
+        },
+        "结构体与方法": {
+          "concept": "方法的接收者指定操作对象。指针接收者可更新原结构体字段。",
+          "example": "type Counter struct{ N int }\nfunc (c *Counter) Inc(){ c.N++ }",
+          "task": "改成值接收者会怎样？",
+          "solution": "操作发生在副本上，调用者的 N 不变。"
+        },
+        "接口": {
+          "concept": "接口描述一组方法。类型只要拥有匹配的方法集就隐式满足接口。",
+          "example": "type Speaker interface { Speak() string }",
+          "task": "只有 *Dog 定义 Speak 时应传 Dog 还是 *Dog？",
+          "solution": "传 *Dog，值类型的方法集不包含只定义在指针上的方法。"
+        },
+        "错误处理惯例": {
+          "concept": "可预期失败通常作为 error 返回，调用方应先判断错误再使用数据。",
+          "example": "n, err := strconv.Atoi(\"abc\")",
+          "task": "怎样避免把无效输入当成零？",
+          "solution": "检查 err != nil 并返回或提示，只有成功才使用 n。"
+        },
+        "goroutine与channel": {
+          "concept": "goroutine 独立执行，通道传递值。无缓冲通道需要发送和接收双方会合。",
+          "example": "ch:=make(chan int)\ngo func(){ ch<-7 }()\nfmt.Println(<-ch)",
+          "task": "去掉 go 且无其他接收者会怎样？",
+          "solution": "发送会阻塞，当前流程无法走到接收语句。"
+        },
+        "sync包与并发安全": {
+          "concept": "互斥锁保护共享状态，WaitGroup 等待任务完成。两者职责不同。",
+          "example": "多个 goroutine 同时执行 total++。",
+          "task": "仅调用 Wait 可以防止计数丢失吗？",
+          "solution": "不可以。用同一把锁保护更新或使用原子计数。"
+        },
+        "defer/panic/recover": {
+          "concept": "defer 在函数退出时逆序执行。recover 在同一 goroutine 的延迟函数中可处理 panic。",
+          "example": "defer fmt.Print(\"A\")\ndefer fmt.Print(\"B\")",
+          "task": "正常返回时打印顺序是什么？",
+          "solution": "先 B 后 A，后登记的操作先执行。"
+        },
+        "包管理与模块": {
+          "concept": "模块在 go.mod 中声明路径和依赖，包由同一目录下的一组源文件组织。",
+          "example": "module example.org/shop\n子目录 cart",
+          "task": "其他包如何导入 cart？",
+          "solution": "使用 import \"example.org/shop/cart\"，并通过首字母大写的导出名字访问。"
+        },
+        "go test单元测试": {
+          "concept": "测试放在 _test.go 文件中，函数以 Test 开头并接收 *testing.T。",
+          "example": "func TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Error(\"sum\") } }",
+          "task": "如何运行当前模块下多个包的测试？",
+          "solution": "在模块根目录运行 go test ./...。"
+        },
+        "项目布局规范": {
+          "concept": "按职责划分目录。internal 中的包只能由其父目录树范围内的代码导入。",
+          "example": "cmd/server/main.go 与 internal/store/store.go",
+          "task": "数据库读取逻辑适合放在哪里？",
+          "solution": "放入 internal/store，入口负责组装依赖和启动服务。"
+        },
+        "常用标准库": {
+          "concept": "标准库 strings 处理文本，strconv 负责常见的数字转换。",
+          "example": "s := strings.TrimSpace(\" 42 \")",
+          "task": "怎样得到可计算的整数？",
+          "solution": "调用 strconv.Atoi(s)，检查错误后读取 42。"
+        },
+        "代码格式化与静态检查": {
+          "concept": "gofmt 统一格式，go vet 检查可疑写法，测试验证行为。",
+          "example": "fmt.Printf(\"%d\", \"three\")",
+          "task": "哪类检查可能指出问题？",
+          "solution": "go vet 可发现格式参数与值类型不匹配，单纯格式化不会改变它。"
+        },
+        "net/http与Handler": {
+          "concept": "Handler 从请求中读取信息并通过 ResponseWriter 写响应。",
+          "example": "http.HandleFunc(\"/hi\", func(w http.ResponseWriter,r *http.Request){ fmt.Fprint(w,\"Hi\") })",
+          "task": "哪部分决定访问路径？",
+          "solution": "注册时的 /hi。启动并使用对应路由器后该路径交给此函数。"
+        },
+        "JSON API开发": {
+          "concept": "encoding/json 默认处理导出字段，标签可控制 JSON 键名。",
+          "example": "type User struct{ Name string; age int }",
+          "task": "编码后为什么看不到 age？",
+          "solution": "age 未导出。改为 Age，并可添加 json 标签指定小写键。"
+        },
+        "中间件与路由": {
+          "concept": "中间件在实际处理器前后添加公共行为，路由决定请求交给谁。",
+          "example": "记录开始时间 → next.ServeHTTP(w,r) → 记录耗时",
+          "task": "若校验失败，怎样阻止进入业务函数？",
+          "solution": "写入错误响应后直接 return，不调用 next。"
+        },
+        "数据库database/sql": {
+          "concept": "sql.DB 管理连接池。遍历查询结果后需要关闭 Rows 并检查迭代错误。",
+          "example": "rows, err := db.QueryContext(ctx, query)",
+          "task": "何时安排 rows.Close？",
+          "solution": "确认 err 为 nil 后立刻 defer rows.Close()，循环结束再检查 rows.Err()。"
+        },
+        "静态文件服务": {
+          "concept": "静态文件处理器把 URL 映射到专门的公开目录，StripPrefix 能去掉路由前缀。",
+          "example": "/assets/logo.svg 对应 public/logo.svg",
+          "task": "应该去掉路径中的哪部分？",
+          "solution": "去掉 /assets/，让文件处理器相对 public 查找 logo.svg。"
+        },
+        "REST接口设计与CORS": {
+          "concept": "跨源访问由浏览器检查服务端响应。预检使用 OPTIONS 询问是否允许特定方法和请求头。",
+          "example": "浏览器先发送 OPTIONS，未继续发送 PUT。",
+          "task": "先检查什么？",
+          "solution": "核对请求源、请求方法、请求头与服务端的允许列表及预检响应。"
+        },
+        "前后端联调": {
+          "concept": "联调要区分空数组和空值。Go 的 nil 切片与已初始化的空切片编码不同。",
+          "example": "var a []int\nb := []int{}",
+          "task": "JSON 编码分别得到什么？",
+          "solution": "a 得到 null，b 得到 []。根据接口约定统一返回形式。"
+        },
+        "复杂度分析": {
+          "concept": "逐项扫描切片通常需要线性时间。遇到目标就返回只改善部分输入的耗时。",
+          "example": "查找不存在的元素，切片长度为 n。",
+          "task": "总共比较多少次？",
+          "solution": "需要访问所有 n 项，最坏为 O(n)。"
+        },
+        "切片与哈希": {
+          "concept": "切片保存顺序，map 记录是否见过某个值。组合可实现保序去重。",
+          "example": "输入 [3,1,3,2,1]",
+          "task": "每个值首次出现才 append，结果是什么？",
+          "solution": "得到 [3,1,2]。不要依赖 map 的遍历顺序。"
+        },
+        "链表与栈队列": {
+          "concept": "切片尾部适合模拟栈，双向链表也能从两端插入移除来实现队列。",
+          "example": "s := []int{1,2,3}",
+          "task": "取出栈顶并缩短切片应怎么写？",
+          "solution": "先确认非空，再用 x := s[len(s)-1] 和 s = s[:len(s)-1]。"
+        },
+        "递归与动态规划": {
+          "concept": "递归定义问题，记忆化缓存已计算结果，避免多次遍历相同子问题。",
+          "example": "fib(n) 需要 fib(n-1) 和 fib(n-2)。",
+          "task": "缓存后有多少种不同的非负下标？",
+          "solution": "从 0 到 n 共 n+1 个，缓存命中可直接返回。"
+        }
+      }
     },
     {
       "id": "rust",
@@ -1935,7 +3184,83 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "Cargo 与变量绑定": {
+          "concept": "Cargo 管理构建与依赖。let 默认不可重新赋值，确实要更新时声明 mut。",
+          "example": "let mut n = 1; n += 2;",
+          "task": "如何运行当前 Cargo 项目？去掉 mut 会怎样？",
+          "solution": "用 cargo run。去掉 mut 后重新赋值不能通过编译。",
+          "labs": [
+            1
+          ]
+        },
+        "表达式与模式匹配": {
+          "concept": "match 是表达式，分支需要覆盖所有可能输入，并产生兼容的结果类型。",
+          "example": "let tag = match n { 0 => \"零\", 1..=9 => \"个位\", _ => \"其他\" };",
+          "task": "9 和 10 各匹配哪一支？",
+          "solution": "9 在闭区间内，10 进入兜底分支。",
+          "labs": [
+            2
+          ]
+        },
+        "函数和元组": {
+          "concept": "元组可以一次返回多个不同位置的结果，调用处可解构。",
+          "example": "fn split(n:u32)->(u32,u32){ (n/60,n%60) }",
+          "task": "如何取得 125 分钟的时分？",
+          "solution": "let (h,m)=split(125)，得到 2 和 5。末尾表达式不加分号。",
+          "labs": [
+            5
+          ]
+        },
+        "所有权与移动": {
+          "concept": "String 拥有堆上的文本。赋值通常转移所有权，原绑定不能继续使用。",
+          "example": "let a = String::from(\"hi\"); let b = a;",
+          "task": "如果确实需要两个独立字符串怎么办？",
+          "solution": "使用 let b = a.clone()。只读取同一文本时更适合借用。"
+        },
+        "引用与借用": {
+          "concept": "共享引用允许读取，可变引用允许写入。对同一数据活跃的可变借用必须独占。",
+          "example": "fn length(s: &str)->usize { s.len() }",
+          "task": "传入 String 又想保留所有权，如何调用？",
+          "solution": "length(&text) 借用文本，调用后 text 仍可使用。"
+        },
+        "切片与字符串": {
+          "concept": "字符串切片引用原有 UTF-8 数据，范围按字节计算，边界必须落在字符分界处。",
+          "example": "let s = \"中文\";",
+          "task": "为什么不能取 &s[0..1]？",
+          "solution": "首个汉字占三个 UTF-8 字节。可用 s.get(0..3) 安全检查边界。",
+          "labs": [
+            3
+          ]
+        },
+        "枚举与 Result": {
+          "concept": "Result 枚举有 Ok 与 Err 两种情况，问号可在兼容的返回类型中传播错误。",
+          "example": "let n = \"abc\".parse::<i32>();",
+          "task": "结果是哪种分支？怎样避免直接解包？",
+          "solution": "解析失败，返回 Err。使用 match 分别处理成功与失败。",
+          "labs": [
+            7
+          ]
+        },
+        "迭代器与闭包": {
+          "concept": "迭代器按需要生成数据，闭包描述逐项操作，sum 等消费操作触发计算。",
+          "example": "let s:i32=(1..5).map(|x|x*x).sum();",
+          "task": "为何不包含 25？",
+          "solution": "1..5 排除终点，平方和为 1+4+9+16=30。",
+          "labs": [
+            4,
+            6,
+            8
+          ]
+        },
+        "模块与单元测试": {
+          "concept": "mod 组织模块，测试可放在带 cfg(test) 的子模块中。",
+          "example": "#[test]\nfn edge(){ assert_eq!(super::twice(2),4); }",
+          "task": "super 指向哪里？怎样运行测试？",
+          "solution": "指向父模块，在包目录执行 cargo test。"
+        }
+      }
     },
     {
       "id": "kotlin",
@@ -2150,7 +3475,78 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "val 与 var": {
+          "concept": "val 固定变量绑定，var 允许重新赋值。val 指向的可变对象仍可修改内容。",
+          "example": "val xs = mutableListOf(1)\nxs.add(2)",
+          "task": "能否再写 xs = mutableListOf(3)？",
+          "solution": "不能。原列表可增加元素，但 val 不允许换成另一份列表。",
+          "labs": [
+            1
+          ]
+        },
+        "字符串模板": {
+          "concept": "字符串模板用美元符号读取变量，复杂表达式需要花括号。",
+          "example": "val n=3\nprintln(\"总价 ${n*8}\")",
+          "task": "如何同时显示数量和总价？",
+          "solution": "使用模板 \"数量 $n，总价 ${n*8}\"，输出数量 3 和总价 24。"
+        },
+        "when 与区间": {
+          "concept": "when 按顺序匹配，双点区间包含两端。作为表达式时需要覆盖输入可能性。",
+          "example": "val s=when(n){ in 60..100 -> \"通过\"; else -> \"其他\" }",
+          "task": "60、100、101 分别得到什么？",
+          "solution": "前两个通过，101 超过上限进入其他。",
+          "labs": [
+            2,
+            8
+          ]
+        },
+        "可空类型": {
+          "concept": "带问号的类型允许 null，安全调用让缺失值继续传递，Elvis 运算提供备用值。",
+          "example": "val n = name?.length ?: -1",
+          "task": "空字符串与 null 分别得到什么？",
+          "solution": "空字符串得到 0，null 得到 -1。",
+          "labs": [
+            7
+          ]
+        },
+        "数据类": {
+          "concept": "数据类根据主构造参数生成比较与复制等方法。copy 允许只替换部分字段。",
+          "example": "data class Bill(val id:Int,val cost:Int)\nval a=Bill(1,8)",
+          "task": "怎样创建金额为 10、编号相同的副本？",
+          "solution": "val b=a.copy(cost=10)。a 保留原金额，copy 是浅复制。"
+        },
+        "集合变换": {
+          "concept": "filter 挑选元素，map 对保留项逐项变换。默认的 it 表示当前元素。",
+          "example": "listOf(1,2,3).filter { it%2==1 }.map { it*10 }",
+          "task": "输出列表是什么？",
+          "solution": "先保留 1 和 3，得到 [10,30]。",
+          "labs": [
+            3,
+            4,
+            6
+          ]
+        },
+        "扩展函数": {
+          "concept": "扩展函数通过接收者类型提供点号调用语法，不会改动原类定义。",
+          "example": "fun Int.isPassing() = this in 60..100",
+          "task": "写出 60 和 105 的调用结果。",
+          "solution": "60.isPassing() 为 true，105.isPassing() 为 false。"
+        },
+        "协程与取消": {
+          "concept": "协程取消是协作式的。长计算需要适时检查取消状态，避免任务离开页面后继续工作。",
+          "example": "while (isActive) { doChunk() }",
+          "task": "如果 doChunk 一次运行很久，如何提高响应性？",
+          "solution": "把工作分成小段，在协程作用域内定期检查状态或调用 ensureActive()。"
+        },
+        "状态管理": {
+          "concept": "界面由状态派生，事件请求修改状态。单一数据来源能避免显示结果和记录分离。",
+          "example": "账单列表更新了，页面合计仍是旧值。",
+          "task": "应把合计独立保存在多个组件吗？",
+          "solution": "由同一份可观察账单列表派生合计，组件通过事件提交变更。"
+        }
+      }
     },
     {
       "id": "swift",
@@ -2365,7 +3761,80 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "常量与变量": {
+          "concept": "let 定义不可重新赋值的绑定，var 允许更新。值类型的属性能否修改也取决于绑定。",
+          "example": "let price=8\nvar qty=2\nqty += 1",
+          "task": "最终总价是多少？为什么 qty 不能用 let？",
+          "solution": "总价为 24，数量需要重新赋值。",
+          "labs": [
+            1
+          ]
+        },
+        "数组与字典": {
+          "concept": "数组按位置读取，字典按键查找，缺失键返回可选值。",
+          "example": "let scores=[\"A\":80]\nlet n=scores[\"B\"] ?? 0",
+          "task": "如何区分分数 0 和不存在的学生？",
+          "solution": "保留原可选值，用 if let 判断能否取出数字。",
+          "labs": [
+            3
+          ]
+        },
+        "控制流": {
+          "concept": "for-in 遍历元素，where 可限定本轮是否进入循环体。",
+          "example": "var s=0\nfor x in [1,2,3] where x>1 { s+=x }",
+          "task": "输出 s 为多少？",
+          "solution": "只加入 2 与 3，得到 5。",
+          "labs": [
+            2,
+            4
+          ]
+        },
+        "可选值与绑定": {
+          "concept": "可选绑定只在存在实际值时进入成功分支。字符串转整数可能失败。",
+          "example": "if let n=Int(\"42\") { print(n+1) }",
+          "task": "换成 \"4a\" 会发生什么？",
+          "solution": "转换得到 nil，跳过输出。可增加 else 显示格式提示。",
+          "labs": [
+            7
+          ]
+        },
+        "结构体与协议": {
+          "concept": "结构体定义值类型，协议声明需要提供的属性或行为。",
+          "example": "protocol Named { var name:String { get } }",
+          "task": "写出符合协议的简单结构体。",
+          "solution": "struct Book: Named { let name:String }，只读属性满足 get 要求。"
+        },
+        "闭包和集合": {
+          "concept": "闭包把操作作为参数传入。filter 决定保留项，reduce 从初值逐项合并。",
+          "example": "[2,3,4].filter { $0%2==0 }.reduce(0,+)",
+          "task": "把初值改成 10，结果如何变化？",
+          "solution": "原来是 6，改后是 16。入选项不变。",
+          "labs": [
+            6,
+            8
+          ]
+        },
+        "Codable": {
+          "concept": "Codable 同时支持编码与解码。键名和类型要与数据匹配。",
+          "example": "struct Item: Codable { let count:Int }",
+          "task": "JSON 给出字符串 \"3\" 时会自动变为 Int 吗？",
+          "solution": "默认解码不会。应统一字段类型或显式编写转换逻辑。"
+        },
+        "异步任务": {
+          "concept": "async 声明可暂停函数，await 标记等待点。async let 可以让独立操作并发开展。",
+          "example": "async let a=loadA()\nasync let b=loadB()\nlet pair=await (a,b)",
+          "task": "若 loadB 依赖 a，应如何改写？",
+          "solution": "先等待 loadA 的结果，再将它传入 loadB。"
+        },
+        "SwiftUI 状态": {
+          "concept": "SwiftUI 中 State 保存视图拥有的局部状态，Binding 让子视图修改上层的同一份状态。",
+          "example": "@State private var done=false",
+          "task": "开关需要读写 done，应传 done 还是 $done？",
+          "solution": "传 $done 作为绑定，避免在子视图复制独立状态。"
+        }
+      }
     },
     {
       "id": "php",
@@ -2579,7 +4048,79 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "变量与数组": {
+          "concept": "PHP 数组可以按整数位置或字符串键访问，变量名前有美元符号。",
+          "example": "$user = [\"name\"=>\"Ada\",\"visits\"=>0];",
+          "task": "如何在访问量字段缺失时返回 5，同时保留 0？",
+          "solution": "使用 $user[\"visits\"] ?? 5，只有缺失或 null 才用备用值。",
+          "labs": [
+            1,
+            3,
+            7
+          ]
+        },
+        "条件与循环": {
+          "concept": "foreach 每轮获取一项，条件可决定是否累计。",
+          "example": "$s=0; foreach([2,-3,5] as $x){ if($x>0) $s+=$x; }",
+          "task": "把条件改成小于零后分别输出多少？",
+          "solution": "原来为 7，修改后为 -3。",
+          "labs": [
+            2,
+            4,
+            6
+          ]
+        },
+        "函数参数类型": {
+          "concept": "类型声明描述期望的参数与返回值。标量转换还与调用文件的严格模式相关。",
+          "example": "function twice(int $n): int { return $n*2; }",
+          "task": "严格模式下传入字符串 \"4\" 能直接使用吗？",
+          "solution": "会触发 TypeError。先验证输入格式再转换为整数。",
+          "labs": [
+            5
+          ]
+        },
+        "表单与输入校验": {
+          "concept": "表单字段可能缺失或格式不正确。整数校验返回的 0 可能是合法结果。",
+          "example": "$n=filter_var($raw,FILTER_VALIDATE_INT);",
+          "task": "如何判断校验失败而不误排 0？",
+          "solution": "使用 $n === false，再按业务需要检查范围。",
+          "labs": [
+            8
+          ]
+        },
+        "类与命名空间": {
+          "concept": "命名空间把同名类分开，use 为当前文件导入名称或设置别名。",
+          "example": "use App\\Model\\User as Member;",
+          "task": "怎样用别名创建无参实例？",
+          "solution": "使用 new Member()，实际引用 App\\Model\\User。"
+        },
+        "异常处理": {
+          "concept": "异常将失败传递给处理层，finally 可放置清理操作。",
+          "example": "try { save(); } catch (DomainException $e) { report($e); }",
+          "task": "其他异常会被这个 catch 处理吗？",
+          "solution": "只有 DomainException 及其子类会匹配，其他异常继续传播。"
+        },
+        "Composer": {
+          "concept": "Composer 管理依赖与自动加载，锁文件固定应用的解析版本。",
+          "example": "require __DIR__ . \"/vendor/autoload.php\";",
+          "task": "已有 composer.lock，如何按锁文件安装？",
+          "solution": "在可信项目目录执行 composer install，再使用自动加载入口。"
+        },
+        "PDO 参数化查询": {
+          "concept": "PDO 预处理把 SQL 结构与参数值分离。",
+          "example": "$s=$db->prepare(\"SELECT name FROM users WHERE id=:id\");",
+          "task": "给占位符传入编号 7 并取首列。",
+          "solution": "调用 $s->execute([\"id\"=>7])，再读取 $s->fetchColumn()。"
+        },
+        "模板输出转义": {
+          "concept": "在 HTML 文本中输出用户数据时进行对应上下文的转义。不同输出位置有不同规则。",
+          "example": "echo htmlspecialchars($name, ENT_QUOTES, \"UTF-8\");",
+          "task": "名称含小于号时页面如何显示？",
+          "solution": "输出编码后的实体，浏览器按文本显示原字符。此方法不能直接替代脚本上下文的编码。"
+        }
+      }
     },
     {
       "id": "ruby",
@@ -2794,7 +4335,78 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "对象与消息": {
+          "concept": "在 Ruby 中调用方法可以理解为向接收者发送消息。字符串和数字都提供自己的方法。",
+          "example": "\"hi\".upcase.length",
+          "task": "依次参与调用的值是什么？",
+          "solution": "先得到字符串 HI，再在它上面调用 length，结果为 2。",
+          "labs": [
+            1
+          ]
+        },
+        "数组与哈希": {
+          "concept": "数组按下标读取，哈希按键查找。符号键和内容相同的字符串键不是同一个对象类型。",
+          "example": "row = {name: \"Ada\"}",
+          "task": "row[\"name\"] 和 row[:name] 分别是什么？",
+          "solution": "前者默认返回 nil，后者返回 Ada。",
+          "labs": [
+            3
+          ]
+        },
+        "条件与循环": {
+          "concept": "只有 false 和 nil 在条件中为假，数字 0 也为真。循环可配合 next 跳过当前项。",
+          "example": "[0,1,nil].each { |x| puts x if x }",
+          "task": "打印哪些数字？",
+          "solution": "0 和 1 都打印，nil 跳过。",
+          "labs": [
+            2,
+            4,
+            8
+          ]
+        },
+        "代码块与枚举": {
+          "concept": "代码块描述交给方法的操作。select 过滤，map 收集各轮返回值。",
+          "example": "[1,2,3].select(&:odd?).map { |n| n*n }",
+          "task": "结果是什么？",
+          "solution": "先筛出 1 和 3，再得到 [1,9]。",
+          "labs": [
+            6,
+            7
+          ]
+        },
+        "类和模块": {
+          "concept": "class 可定义实例与状态，module 可以作为命名空间或提供可复用行为。",
+          "example": "module Named\n  def label; \"A\"; end\nend",
+          "task": "如何让 Book 实例使用 label 方法？",
+          "solution": "class Book; include Named; end。随后 Book.new.label 返回 A。"
+        },
+        "异常处理": {
+          "concept": "rescue 只处理匹配的异常，ensure 在正常或异常退出时做清理。",
+          "example": "begin\n  Integer(\"abc\")\nrescue ArgumentError\n  nil\nend",
+          "task": "为何比直接转为 0 更能识别错误？",
+          "solution": "无效输入触发 ArgumentError，处理后得到 nil，能与合法的零区分。"
+        },
+        "文件与 CSV": {
+          "concept": "标准库 CSV 理解引号、分隔符与表头，可以逐行处理文件。",
+          "example": "require \"csv\"\nCSV.foreach(\"orders.csv\", headers: true) { |row| puts row[\"id\"] }",
+          "task": "为何不直接按逗号切割？",
+          "solution": "被引号包住的字段本身可能含逗号，简单切割会错列。"
+        },
+        "Gem 与 Bundler": {
+          "concept": "Gem 提供可复用库，Bundler 管理项目依赖并用锁文件保持版本一致。",
+          "example": "Gemfile 中声明测试依赖，Gemfile.lock 已存在。",
+          "task": "怎样用项目指定版本执行测试？",
+          "solution": "先 bundle install，再用 bundle exec 启动相应测试命令。"
+        },
+        "自动化测试": {
+          "concept": "自动化测试明确期望和实际值。空集合是汇总函数容易遗漏的边界。",
+          "example": "assert_equal 30, total([10,20])",
+          "task": "补充空订单与单笔订单的测试。",
+          "solution": "使用 assert_equal 0, total([]) 和 assert_equal 7, total([7])。"
+        }
+      }
     },
     {
       "id": "sql",
@@ -3009,7 +4621,166 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "数据库概念与SQLite入门": {
+          "concept": "SQLite 把表组织在数据库中。表有列定义和多行记录，SELECT 也能先对常量计算。",
+          "example": "SELECT 2 + 3 AS total;",
+          "task": "结果有几行几列，列名是什么？",
+          "solution": "一行一列，名称 total，值为 5。无需先创建业务表。"
+        },
+        "建表与数据类型": {
+          "concept": "建表时为列选择合适的类型与约束。SQLite 中 INTEGER PRIMARY KEY 可作为记录标识。",
+          "example": "CREATE TABLE student(id INTEGER PRIMARY KEY, name TEXT NOT NULL);",
+          "task": "插入两个 id 都为 1 的学生会怎样？",
+          "solution": "第二次违反主键唯一性，普通 INSERT 失败。姓名列也不能为 NULL。"
+        },
+        "INSERT/SELECT基础": {
+          "concept": "INSERT 指定目标列和值，SELECT 选择所需字段。显式列名能避免误解列的顺序。",
+          "example": "INSERT INTO student(id,name) VALUES(1,'Ada');",
+          "task": "怎样只读取编号 1 的姓名？",
+          "solution": "SELECT name FROM student WHERE id=1，结果为 Ada。",
+          "labs": [
+            1
+          ]
+        },
+        "WHERE条件过滤": {
+          "concept": "WHERE 只保留条件为真的行。NULL 表示缺失，和常量比较不会得到真。",
+          "example": "scores 含 50、60、NULL、80 四行。",
+          "task": "WHERE x >= 60 保留哪些？如何单独查询缺失项？",
+          "solution": "保留 60 和 80，缺失项用 WHERE x IS NULL。",
+          "labs": [
+            4,
+            6
+          ]
+        },
+        "ORDER BY与LIMIT": {
+          "concept": "ORDER BY 可用多个键消除并列的不确定性。LIMIT 限制排序后的返回数量。",
+          "example": "SELECT id FROM scores ORDER BY x DESC, id ASC LIMIT 2;",
+          "task": "三人同为最高分，编号 7、3、5，返回谁？",
+          "solution": "同分时按编号升序取前两个，得到 3、5。",
+          "labs": [
+            3
+          ]
+        },
+        "聚合函数COUNT/SUM/AVG": {
+          "concept": "COUNT(*) 计行，COUNT(x) 计非空值，SUM 和 AVG 跳过 NULL。",
+          "example": "x 的值为 0、6、NULL。",
+          "task": "依次求 COUNT(*)、COUNT(x)、SUM(x)、AVG(x)。",
+          "solution": "结果为 3、2、6、3。平均值的分母是两个非空值。",
+          "labs": [
+            7
+          ]
+        },
+        "GROUP BY与HAVING": {
+          "concept": "GROUP BY 按键归组，HAVING 使用聚合后的统计值筛选组。",
+          "example": "SELECT team,COUNT(*) FROM scores GROUP BY team HAVING COUNT(*)>=2;",
+          "task": "甲组三行乙组一行，哪些组保留？",
+          "solution": "只有甲组，计数为 3。若仅统计及格者，在分组之前增加 WHERE。",
+          "labs": [
+            5
+          ]
+        },
+        "UPDATE与DELETE": {
+          "concept": "UPDATE 修改匹配行，DELETE 移除匹配行。先用相同条件查询范围，并在练习库事务里验证。",
+          "example": "SELECT * FROM scores WHERE id=7;",
+          "task": "只想修正编号 7 的分数，应该选择哪个操作？",
+          "solution": "选择 UPDATE 并保留 WHERE id=7。执行后检查影响行数和新值，再决定是否提交。"
+        },
+        "多表JOIN": {
+          "concept": "INNER JOIN 只返回匹配组合，LEFT JOIN 还保留左侧没有匹配的记录。",
+          "example": "学生 A 有两单，学生 B 没有订单。",
+          "task": "以学生为左表连接订单，两种连接各返回几行？",
+          "solution": "内连接两行，左连接三行，B 的订单字段为空。"
+        },
+        "子查询": {
+          "concept": "子查询可以先计算比较基准。标量子查询应设计成只返回一个值。",
+          "example": "SELECT x FROM scores WHERE x>(SELECT AVG(x) FROM scores);",
+          "task": "分数为 2、4、9 时返回什么？",
+          "solution": "平均值为 5，只有 9 严格超过它。"
+        },
+        "索引与执行计划": {
+          "concept": "索引可减少需要扫描的行数，也增加写入成本。执行计划能显示实际选择的访问方式。",
+          "example": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE user_id=7;",
+          "task": "频繁按用户筛选时先评估哪列索引？",
+          "solution": "评估 user_id。比较建索引前后的计划与实际耗时，不能保证优化器必然选择索引。"
+        },
+        "事务与ACID": {
+          "concept": "事务把一组修改作为整体提交。原子性控制全部成功或全部回滚，隔离性约束并发可见性。",
+          "example": "转账先扣 A 后加 B，加款步骤失败。",
+          "task": "为什么要将两步放入同一事务？",
+          "solution": "回滚使两笔修改一起取消。一致性还依赖业务约束，持久性要求提交后的结果能够保存。"
+        },
+        "范式化设计": {
+          "concept": "规范化把依赖同一实体的属性放回对应表，减少重复记录和更新异常。",
+          "example": "每一行订单都复制客户当前手机号。",
+          "task": "如何避免更改号码时更新大量订单？",
+          "solution": "建立客户表保存当前号码，订单保存客户标识。需保留历史快照时另行建模。"
+        },
+        "外键与约束": {
+          "concept": "外键约束引用关系。SQLite 连接需要确保已启用外键检查。",
+          "example": "PRAGMA foreign_keys = ON;\n订单的 user_id 引用 users.id。",
+          "task": "若用户 8 不存在，新订单能引用 8 吗？",
+          "solution": "启用约束且立即检查时会失败。应先创建对应用户或纠正输入。"
+        },
+        "Python中操作SQL(sqlite3)": {
+          "concept": "Python 的 sqlite3 游标可以执行参数化查询。fetchone 在没有结果时返回 None。",
+          "example": "row = db.execute(\"SELECT name FROM student WHERE id=?\", (7,)).fetchone()",
+          "task": "怎样避免读取不存在的 row[0]？",
+          "solution": "先检查 row is not None，缺失时返回明确的未找到结果。"
+        },
+        "SQL注入防范": {
+          "concept": "占位符承载数据值，查询结构由程序固定。动态列名应来自受控映射。",
+          "example": "SELECT name FROM users WHERE name = ?",
+          "task": "输入姓名中含单引号时怎样查询？",
+          "solution": "将完整姓名作为绑定参数交给驱动处理，不要拼接到 SQL 文本中。"
+        },
+        "为Web应用设计库表": {
+          "concept": "Web 业务常包含一对多关系。把文章和评论分表，使用外键表达归属。",
+          "example": "一篇文章有多条评论，每条评论属于一篇文章。",
+          "task": "外键放在哪里？",
+          "solution": "放在 comments.post_id，引用 posts.id。按文章读取时评估这个字段的索引。"
+        },
+        "分页查询": {
+          "concept": "分页要有稳定顺序。OFFSET 跳过若干行，游标分页用上次的排序键作为下一页边界。",
+          "example": "按唯一 id 升序，每页 10 条，上一页末尾 id 为 27。",
+          "task": "怎样查询下一页？",
+          "solution": "WHERE id > 27 ORDER BY id LIMIT 10，即使编号不连续也能工作。"
+        },
+        "常用报表SQL": {
+          "concept": "报表先确定每行代表的粒度，再决定连接与聚合。明细连接可能重复订单金额。",
+          "example": "一笔 100 元订单含三条商品明细。",
+          "task": "连接后直接 SUM(订单金额) 有何问题？",
+          "solution": "得到 300。先按订单聚合明细，或直接从订单表按目标粒度统计。",
+          "labs": [
+            8
+          ]
+        },
+        "数据迁移思路": {
+          "concept": "迁移要兼顾旧数据、新约束和回退。先在副本上验证迁移脚本和结果。",
+          "example": "准备给已有订单新增必填状态列。",
+          "task": "如何处理历史行？",
+          "solution": "先提供合法默认值或分阶段回填，检查缺失和行数后再落实非空约束。"
+        },
+        "窗口函数": {
+          "concept": "窗口函数保留明细行，同时在分区内计算统计值。",
+          "example": "SELECT team,x,AVG(x) OVER(PARTITION BY team) FROM scores;",
+          "task": "同一组两人分数为 60 和 80，结果几行？",
+          "solution": "仍为两行，每一行都附带该组均值 70。"
+        },
+        "CTE递归查询": {
+          "concept": "递归公共表表达式由起始行和递推部分组成，递推必须设置停止条件。",
+          "example": "WITH RECURSIVE nums(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM nums WHERE n<4) SELECT SUM(n) FROM nums;",
+          "task": "总和是多少？",
+          "solution": "生成 1 至 4，合计 10。n 为 4 时不再生成后继。"
+        },
+        "性能调优案例": {
+          "concept": "多列索引可同时服务等值过滤和有序读取。优化要结合查询分布与写入代价。",
+          "example": "WHERE user_id=? ORDER BY created_at DESC LIMIT 10",
+          "task": "如何设计候选索引并验证？",
+          "solution": "评估 (user_id, created_at DESC)，比较查询计划是否减少排序，再测代表性数据的耗时。"
+        }
+      }
     },
     {
       "id": "bash",
@@ -3224,7 +4995,77 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "变量与引号": {
+          "concept": "赋值时等号两侧不留空格。展开普通变量时使用双引号能保留单个参数的边界。",
+          "example": "name=\"green tea\"\nprintf '<%s>\\n' \"$name\"",
+          "task": "去掉参数外的引号可能怎样？",
+          "solution": "默认分词下变成 green 和 tea 两个参数，printf 会分两次格式化。",
+          "labs": [
+            1
+          ]
+        },
+        "位置参数": {
+          "concept": "脚本的位置参数按顺序接收命令行输入。$# 表示参数数量，\"$@\" 逐个保留原始边界。",
+          "example": "bash demo.sh \"a b\" c",
+          "task": "脚本内的 $1、$2 和 $# 各是多少？",
+          "solution": "第一个参数为 a b，第二个为 c，数量为 2。"
+        },
+        "退出状态": {
+          "concept": "退出状态 0 表示成功，非零表示其他结果。$? 只记录最近命令的状态。",
+          "example": "false\ncode=$?\nprintf '%s\\n' \"$code\"",
+          "task": "若先成功执行一次 echo 再读取 $? 呢？",
+          "solution": "读到的是 echo 的状态 0。应像示例一样立即保存。"
+        },
+        "条件与循环": {
+          "concept": "for 按参数逐个遍历，双括号进行整数判断。",
+          "example": "for x in 0 2 4; do\n  if (( x > 1 )); then echo \"$x\"; fi\ndone",
+          "task": "把条件改成 x >= 0 会多打印什么？",
+          "solution": "原来打印 2 和 4，新条件还会打印 0。",
+          "labs": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "函数与数组": {
+          "concept": "数组可以保存多项，函数用自己的位置参数接收调用值。",
+          "example": "count() { echo \"$#\"; }\nnames=(\"a b\" c)\ncount \"${names[@]}\"",
+          "task": "用带引号的星号展开替换 @ 有什么变化？",
+          "solution": "@ 逐项传入得到 2，带引号的星号把元素合成一个参数，得到 1。",
+          "labs": [
+            3,
+            5,
+            7
+          ]
+        },
+        "管道与重定向": {
+          "concept": "管道把前一个命令的标准输出交给后一个命令。重定向可以单独处理标准错误。",
+          "example": "printf 'a\\nb\\n' | wc -l",
+          "task": "得到多少？标准错误会默认传入 wc 吗？",
+          "solution": "统计两个换行得到 2，标准错误不会默认进入普通管道。"
+        },
+        "文本筛选与统计": {
+          "concept": "grep 按模式筛选行，锚点限定匹配位置，统计时要分清行数与出现次数。",
+          "example": "printf 'OK\\nERR one\\nXERR\\n' | grep -c '^ERR'",
+          "task": "去掉行首锚点后结果怎样？",
+          "solution": "由 1 变为 2，因为 XERR 也包含目标文本。"
+        },
+        "异常退出处理": {
+          "concept": "管道通常采用最后一项的状态。pipefail 能让前面命令的失败反映在整个管道状态里。",
+          "example": "false | true",
+          "task": "开启 set -o pipefail 前后状态有何变化？",
+          "solution": "默认状态为 0，开启后为非零。关键步骤仍应明确检查并报告错误。"
+        },
+        "脚本参数解析": {
+          "concept": "getopts 按选项说明解析短参数。选项字母后的冒号表示该选项需要值。",
+          "example": "while getopts \"n:v\" opt; do echo \"$opt $OPTARG\"; done",
+          "task": "输入 -n 3 -v 时哪项携带值？",
+          "solution": "n 的值为 3，v 是开关。循环后可用 OPTIND 定位剩余参数。"
+        }
+      }
     },
     {
       "id": "r",
@@ -3439,7 +5280,78 @@
           "expected": "145",
           "id": "report"
         }
-      ]
+      ],
+      "topics": {
+        "向量与索引": {
+          "concept": "向量容纳多个同类值。正下标从 1 开始，下标向量可重排元素。",
+          "example": "x <- c(4,7,9)\nx[c(3,1)]",
+          "task": "结果是什么？负下标 -2 呢？",
+          "solution": "前者为 9、4。x[-2] 排除第二项，保留 4、9。",
+          "labs": [
+            1,
+            3
+          ]
+        },
+        "逻辑筛选": {
+          "concept": "向量比较得到一组逻辑值，可作为下标选择对应位置。",
+          "example": "x <- c(2,5,8)\nx[x >= 5]",
+          "task": "怎样仅保留 3 到 7 之间的数？",
+          "solution": "使用 x[x >= 3 & x <= 7]，结果只含 5。",
+          "labs": [
+            2,
+            6,
+            8
+          ]
+        },
+        "缺失值": {
+          "concept": "NA 表示缺失值，普通比较无法把缺失转为确定的真假。",
+          "example": "x <- c(2,NA,8)",
+          "task": "怎样统计缺失数并计算有效均值？",
+          "solution": "sum(is.na(x)) 为 1，mean(x,na.rm=TRUE) 为 5。",
+          "labs": [
+            7
+          ]
+        },
+        "数据框与因子": {
+          "concept": "数据框按列保存变量。因子用水平表示类别，可显式规定显示顺序。",
+          "example": "d <- data.frame(g=factor(c(\"B\",\"A\",\"B\")), x=c(2,4,6))",
+          "task": "如何取出 B 组数值？",
+          "solution": "d$x[d$g == \"B\"] 得到 2、6。"
+        },
+        "分组汇总": {
+          "concept": "分组汇总先按类别划分记录，再对每组应用统计函数。",
+          "example": "d <- data.frame(g=c(\"A\",\"A\",\"B\"), x=c(2,4,9))\naggregate(x ~ g, d, mean)",
+          "task": "两组均值分别是多少？",
+          "solution": "A 组为 3，B 组为 9。按组计算时各自使用本组样本数。"
+        },
+        "函数定义": {
+          "concept": "函数参数可设置默认值，最后求值的表达式作为返回结果。",
+          "example": "scale_by <- function(x,k=2) x*k",
+          "task": "调用 scale_by(c(2,3),k=3) 得到什么？",
+          "solution": "显式传入 3 覆盖默认值，逐项相乘得到 6、9。",
+          "labs": [
+            5
+          ]
+        },
+        "读写 CSV": {
+          "concept": "读写 CSV 时明确列名、缺失标记和是否输出行名，回读后检查结构。",
+          "example": "write.csv(d,\"scores.csv\",row.names=FALSE)",
+          "task": "怎样回读并检查每列类型？",
+          "solution": "用 x <- read.csv(\"scores.csv\")，再执行 str(x)。关闭行名输出可避免多出索引列。"
+        },
+        "描述性统计": {
+          "concept": "均值受极端值影响较大，中位数描述排序后的中心位置。",
+          "example": "x <- c(1,2,3,4,90)",
+          "task": "均值和中位数谁更能描述多数值的位置？",
+          "solution": "均值为 20，中位数为 3，后者更接近集中在 1 到 4 的主体。"
+        },
+        "图表与报告": {
+          "concept": "条形图适合比较类别计数，直方图用于观察数值分布。标题和坐标标签需标明统计口径。",
+          "example": "g <- c(\"A\",\"B\",\"A\")\nbarplot(table(g), ylab=\"人数\")",
+          "task": "A 和 B 两根柱各多高？如何展示连续分数分布？",
+          "solution": "A 为 2，B 为 1。连续分数可用 hist 并注明分组区间。"
+        }
+      }
     }
   ],
   "lessons": [

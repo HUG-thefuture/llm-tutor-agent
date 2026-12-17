@@ -21,11 +21,49 @@ def visible_navigation(page):
     }"""), page.viewport_size
 
 
+def roadmap(page):
+    page.click('[data-mode="tracks"]')
+    assert page.locator(".path-topic").count() == 29
+    page.locator(".path-topic").nth(7).click()
+    assert page.url.endswith("#lang/python/topic/8")
+    assert "文件读写与编码" in page.inner_text("#content h2")
+    if os.getenv("STUDIO_SCREENSHOT"):
+        page.screenshot(path=os.environ["STUDIO_SCREENSHOT"].replace(".png", "-topic.png"))
+    page.click("text=开始本课练习")
+    page.fill('[aria-label="路线练习作答"]', "topic-draft")
+    page.click("footer .next")
+    assert page.url.endswith("#lang/python/topic/9")
+    assert page.input_value(".stage-picker").startswith("L2")
+    page.click('[data-mode="tracks"]')
+    assert page.locator(".path-row input").nth(7).is_checked()
+    page.locator(".path-row input").nth(8).check()
+    page.click('[data-mode="languages"]')
+    assert "2 / 29" in page.inner_text(".course-line")
+    page.click("#lesson-nav .previous")
+    page.locator("#tabs button").nth(1).click()
+    page.reload()
+    assert page.input_value('[aria-label="路线练习作答"]') == "topic-draft"
+    page.click('[data-mode="tracks"]')
+    page.locator("#list button").filter(has_text="SQL").first.click()
+    assert page.locator(".path-row").count() == 23
+    page.locator(".path-row .link").nth(8).click()
+    assert page.url.endswith("#lang/sql/topic/9")
+    assert "JOIN" in page.inner_text("#content h2")
+    assert page.input_value('[aria-label="路线练习作答"]') == ""
+    page.click('[data-mode="tracks"]')
+    assert page.inner_text("#title") == "SQL"
+    page.click('[data-mode="languages"]')
+    assert page.url.endswith("#lang/sql/topic/9")
+    page.locator("#list button").filter(has_text="Python").first.click()
+    page.click("#clear")
+
+
 def navigation(page):
     for width in (320, 390, 768, 1024, 1280):
         page.set_viewport_size({"width": width, "height": 700})
         page.evaluate("window.scrollTo(0,0)")
         page.click('[data-mode="languages"]')
+        page.locator(".learning-mode button").last.click()
         visible_navigation(page)
         assert page.is_disabled("#lesson-nav .previous")
         assert "下一课" in page.inner_text("#lesson-nav .next")
@@ -61,6 +99,7 @@ def navigation(page):
 
 def course(page):
     page.click('[data-mode="languages"]')
+    page.locator(".learning-mode button").last.click()
     assert page.locator(".syllabus button").count() == 8
     assert "变量" in page.inner_text("#content h2")
     for width in (320, 390, 768, 1024, 1280):
@@ -102,6 +141,8 @@ def course(page):
     page.click("text=继续 · 阶段计划")
     assert page.locator(".check").count()
     page.locator("#list button").filter(has_text="SQL").click()
+    assert "数据库概念" in page.inner_text("#content h2")
+    page.locator(".learning-mode button").last.click()
     assert "查询与表达式" in page.inner_text("#content h2")
     page.click("text=语法对照")
     assert page.locator(".sample").count() == 2
@@ -164,6 +205,7 @@ def exercise(page, url, local):
         assert "enumerate" not in page.input_value(".task textarea")
     else:
         assert not page.locator(".coach").count()
+    roadmap(page)
     navigation(page)
     course(page)
     page.click('[data-mode="lessons"]')

@@ -1,0 +1,180 @@
+{
+  "安装与第一个程序": {
+    "concept": "可执行程序使用 main 包和 main 函数。go run 可以编译并立即运行指定文件。",
+    "example": "package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"Hi\") }",
+    "task": "如何检查安装并运行 main.go？",
+    "solution": "先执行 go version，再执行 go run main.go。"
+  },
+  "变量与类型": {
+    "concept": "函数内的短声明从初始值推断类型，已有变量可以使用普通赋值更新。",
+    "example": "n := 3\nn = n + 2",
+    "task": "再独立写 n := 6 为什么失败？",
+    "solution": "同一作用域内的短声明至少要引入一个新变量。",
+    "labs": [
+      1
+    ]
+  },
+  "控制流与循环": {
+    "concept": "for 可组合初始化、条件和轮末更新，也可以只保留条件。",
+    "example": "n:=1\nfor n<10 { n*=2 }",
+    "task": "最终 n 是多少？",
+    "solution": "依次取 2、4、8、16，下一轮不再满足条件。",
+    "labs": [
+      2,
+      4,
+      8
+    ]
+  },
+  "函数与多返回值": {
+    "concept": "函数可以返回多个值，调用处按顺序接收。",
+    "example": "func split(n int)(int,int){ return n/60,n%60 }",
+    "task": "如何只取得 125 分钟剩余的分钟数？",
+    "solution": "用 _, m := split(125)，m 为 5。",
+    "labs": [
+      5
+    ]
+  },
+  "数组/切片/映射": {
+    "concept": "数组长度属于类型，切片描述底层数组的一段，映射按键取值。",
+    "example": "m := map[string]int{\"a\":0}\nv, ok := m[\"b\"]",
+    "task": "如何区分不存在和存在但为 0？",
+    "solution": "v 都可能是 0，第二个返回值 ok 表示键是否存在。",
+    "labs": [
+      3,
+      6,
+      7
+    ]
+  },
+  "结构体与方法": {
+    "concept": "方法的接收者指定操作对象。指针接收者可更新原结构体字段。",
+    "example": "type Counter struct{ N int }\nfunc (c *Counter) Inc(){ c.N++ }",
+    "task": "改成值接收者会怎样？",
+    "solution": "操作发生在副本上，调用者的 N 不变。"
+  },
+  "接口": {
+    "concept": "接口描述一组方法。类型只要拥有匹配的方法集就隐式满足接口。",
+    "example": "type Speaker interface { Speak() string }",
+    "task": "只有 *Dog 定义 Speak 时应传 Dog 还是 *Dog？",
+    "solution": "传 *Dog，值类型的方法集不包含只定义在指针上的方法。"
+  },
+  "错误处理惯例": {
+    "concept": "可预期失败通常作为 error 返回，调用方应先判断错误再使用数据。",
+    "example": "n, err := strconv.Atoi(\"abc\")",
+    "task": "怎样避免把无效输入当成零？",
+    "solution": "检查 err != nil 并返回或提示，只有成功才使用 n。"
+  },
+  "goroutine与channel": {
+    "concept": "goroutine 独立执行，通道传递值。无缓冲通道需要发送和接收双方会合。",
+    "example": "ch:=make(chan int)\ngo func(){ ch<-7 }()\nfmt.Println(<-ch)",
+    "task": "去掉 go 且无其他接收者会怎样？",
+    "solution": "发送会阻塞，当前流程无法走到接收语句。"
+  },
+  "sync包与并发安全": {
+    "concept": "互斥锁保护共享状态，WaitGroup 等待任务完成。两者职责不同。",
+    "example": "多个 goroutine 同时执行 total++。",
+    "task": "仅调用 Wait 可以防止计数丢失吗？",
+    "solution": "不可以。用同一把锁保护更新或使用原子计数。"
+  },
+  "defer/panic/recover": {
+    "concept": "defer 在函数退出时逆序执行。recover 在同一 goroutine 的延迟函数中可处理 panic。",
+    "example": "defer fmt.Print(\"A\")\ndefer fmt.Print(\"B\")",
+    "task": "正常返回时打印顺序是什么？",
+    "solution": "先 B 后 A，后登记的操作先执行。"
+  },
+  "包管理与模块": {
+    "concept": "模块在 go.mod 中声明路径和依赖，包由同一目录下的一组源文件组织。",
+    "example": "module example.org/shop\n子目录 cart",
+    "task": "其他包如何导入 cart？",
+    "solution": "使用 import \"example.org/shop/cart\"，并通过首字母大写的导出名字访问。"
+  },
+  "go test单元测试": {
+    "concept": "测试放在 _test.go 文件中，函数以 Test 开头并接收 *testing.T。",
+    "example": "func TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Error(\"sum\") } }",
+    "task": "如何运行当前模块下多个包的测试？",
+    "solution": "在模块根目录运行 go test ./...。"
+  },
+  "项目布局规范": {
+    "concept": "按职责划分目录。internal 中的包只能由其父目录树范围内的代码导入。",
+    "example": "cmd/server/main.go 与 internal/store/store.go",
+    "task": "数据库读取逻辑适合放在哪里？",
+    "solution": "放入 internal/store，入口负责组装依赖和启动服务。"
+  },
+  "常用标准库": {
+    "concept": "标准库 strings 处理文本，strconv 负责常见的数字转换。",
+    "example": "s := strings.TrimSpace(\" 42 \")",
+    "task": "怎样得到可计算的整数？",
+    "solution": "调用 strconv.Atoi(s)，检查错误后读取 42。"
+  },
+  "代码格式化与静态检查": {
+    "concept": "gofmt 统一格式，go vet 检查可疑写法，测试验证行为。",
+    "example": "fmt.Printf(\"%d\", \"three\")",
+    "task": "哪类检查可能指出问题？",
+    "solution": "go vet 可发现格式参数与值类型不匹配，单纯格式化不会改变它。"
+  },
+  "net/http与Handler": {
+    "concept": "Handler 从请求中读取信息并通过 ResponseWriter 写响应。",
+    "example": "http.HandleFunc(\"/hi\", func(w http.ResponseWriter,r *http.Request){ fmt.Fprint(w,\"Hi\") })",
+    "task": "哪部分决定访问路径？",
+    "solution": "注册时的 /hi。启动并使用对应路由器后该路径交给此函数。"
+  },
+  "JSON API开发": {
+    "concept": "encoding/json 默认处理导出字段，标签可控制 JSON 键名。",
+    "example": "type User struct{ Name string; age int }",
+    "task": "编码后为什么看不到 age？",
+    "solution": "age 未导出。改为 Age，并可添加 json 标签指定小写键。"
+  },
+  "中间件与路由": {
+    "concept": "中间件在实际处理器前后添加公共行为，路由决定请求交给谁。",
+    "example": "记录开始时间 → next.ServeHTTP(w,r) → 记录耗时",
+    "task": "若校验失败，怎样阻止进入业务函数？",
+    "solution": "写入错误响应后直接 return，不调用 next。"
+  },
+  "数据库database/sql": {
+    "concept": "sql.DB 管理连接池。遍历查询结果后需要关闭 Rows 并检查迭代错误。",
+    "example": "rows, err := db.QueryContext(ctx, query)",
+    "task": "何时安排 rows.Close？",
+    "solution": "确认 err 为 nil 后立刻 defer rows.Close()，循环结束再检查 rows.Err()。"
+  },
+  "静态文件服务": {
+    "concept": "静态文件处理器把 URL 映射到专门的公开目录，StripPrefix 能去掉路由前缀。",
+    "example": "/assets/logo.svg 对应 public/logo.svg",
+    "task": "应该去掉路径中的哪部分？",
+    "solution": "去掉 /assets/，让文件处理器相对 public 查找 logo.svg。"
+  },
+  "REST接口设计与CORS": {
+    "concept": "跨源访问由浏览器检查服务端响应。预检使用 OPTIONS 询问是否允许特定方法和请求头。",
+    "example": "浏览器先发送 OPTIONS，未继续发送 PUT。",
+    "task": "先检查什么？",
+    "solution": "核对请求源、请求方法、请求头与服务端的允许列表及预检响应。"
+  },
+  "前后端联调": {
+    "concept": "联调要区分空数组和空值。Go 的 nil 切片与已初始化的空切片编码不同。",
+    "example": "var a []int\nb := []int{}",
+    "task": "JSON 编码分别得到什么？",
+    "solution": "a 得到 null，b 得到 []。根据接口约定统一返回形式。"
+  },
+  "复杂度分析": {
+    "concept": "逐项扫描切片通常需要线性时间。遇到目标就返回只改善部分输入的耗时。",
+    "example": "查找不存在的元素，切片长度为 n。",
+    "task": "总共比较多少次？",
+    "solution": "需要访问所有 n 项，最坏为 O(n)。"
+  },
+  "切片与哈希": {
+    "concept": "切片保存顺序，map 记录是否见过某个值。组合可实现保序去重。",
+    "example": "输入 [3,1,3,2,1]",
+    "task": "每个值首次出现才 append，结果是什么？",
+    "solution": "得到 [3,1,2]。不要依赖 map 的遍历顺序。"
+  },
+  "链表与栈队列": {
+    "concept": "切片尾部适合模拟栈，双向链表也能从两端插入移除来实现队列。",
+    "example": "s := []int{1,2,3}",
+    "task": "取出栈顶并缩短切片应怎么写？",
+    "solution": "先确认非空，再用 x := s[len(s)-1] 和 s = s[:len(s)-1]。"
+  },
+  "递归与动态规划": {
+    "concept": "递归定义问题，记忆化缓存已计算结果，避免多次遍历相同子问题。",
+    "example": "fib(n) 需要 fib(n-1) 和 fib(n-2)。",
+    "task": "缓存后有多少种不同的非负下标？",
+    "solution": "从 0 到 n 共 n+1 个，缓存命中可直接返回。"
+  }
+}

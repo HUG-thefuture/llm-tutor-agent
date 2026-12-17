@@ -1,0 +1,73 @@
+{
+  "顶级语句与类型": {
+    "concept": "顶级语句允许直接编写程序入口。var 在编译时推断具体类型，后续赋值仍要兼容。",
+    "example": "var qty = 3; Console.WriteLine(qty*2);",
+    "task": "随后能给 qty 赋字符串吗？",
+    "solution": "不能，推断为 int。示例输出 6。",
+    "labs": [
+      1
+    ]
+  },
+  "条件表达式": {
+    "concept": "条件表达式根据布尔条件只计算选中的分支，可直接用作赋值。",
+    "example": "var label = score >= 60 ? \"通过\" : \"补考\";",
+    "task": "score 为 60 和 59 时分别是什么？",
+    "solution": "60 选择通过，59 选择补考，等号决定边界。",
+    "labs": [
+      2
+    ]
+  },
+  "数组与循环": {
+    "concept": "数组具有固定长度。foreach 适合逐项读取，按位置修改可使用 for。",
+    "example": "int[] xs={2,5}; foreach(var x in xs) Console.WriteLine(x);",
+    "task": "如何把每项翻倍并写回？",
+    "solution": "用 for(int i=0;i<xs.Length;i++) xs[i]*=2，结果为 4 和 10。",
+    "labs": [
+      3,
+      4
+    ]
+  },
+  "类与属性": {
+    "concept": "属性可以限制外部写入，把更新规则留在类内。",
+    "example": "public int Pages { get; private set; }",
+    "task": "调用者如何增加页数又不允许任意改写？",
+    "solution": "在类内提供检查参数的公共方法，例如 Read(int n)，验证后再更新 Pages。"
+  },
+  "接口与泛型": {
+    "concept": "泛型接口抽象元素类型和可用操作，让调用者不依赖具体容器。",
+    "example": "int Total(IEnumerable<int> xs) => xs.Sum();",
+    "task": "数组和 List<int> 都能传入吗？",
+    "solution": "都实现了 IEnumerable<int>，函数只需要遍历整数。"
+  },
+  "可空引用类型": {
+    "concept": "可空引用类型标注可能缺失的引用，编译器会提醒潜在空访问。",
+    "example": "string? name = null;\nint n = name?.Length ?? 0;",
+    "task": "name 是空字符串时 n 是否能区分缺失？",
+    "solution": "两种情况都是 0。要区分可以保留 int? 或用负数作为默认值。",
+    "labs": [
+      7
+    ]
+  },
+  "LINQ 查询": {
+    "concept": "LINQ 的 Where 过滤，Select 投影，ToList 立即生成快照。",
+    "example": "var q = new[]{1,2,3}.Where(x=>x>1).Select(x=>x*x);",
+    "task": "调用 q.ToList() 得到什么？",
+    "solution": "得到 4 和 9。定义查询时通常尚未枚举源序列。",
+    "labs": [
+      6,
+      8
+    ]
+  },
+  "Task 与异步": {
+    "concept": "Task 表示异步操作，await 获取完成结果。相互独立的任务可以先启动再一起等待。",
+    "example": "var a=ReadA(); var b=ReadB(); await Task.WhenAll(a,b);",
+    "task": "若 B 依赖 A 的结果应怎样处理？",
+    "solution": "先 await ReadA()，再将返回值传给 ReadB，依赖关系要求顺序执行。"
+  },
+  "JSON 序列化": {
+    "concept": "System.Text.Json 在对象与 JSON 之间转换。属性命名策略会影响接口字段。",
+    "example": "var json = JsonSerializer.Serialize(new { Pages=12 });",
+    "task": "默认情况下字段名是什么？怎样改成小写开头？",
+    "solution": "默认是 Pages。可配置 JsonNamingPolicy.CamelCase 生成 pages。"
+  }
+}

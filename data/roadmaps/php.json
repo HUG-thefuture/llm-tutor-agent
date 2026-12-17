@@ -1,0 +1,72 @@
+{
+  "变量与数组": {
+    "concept": "PHP 数组可以按整数位置或字符串键访问，变量名前有美元符号。",
+    "example": "$user = [\"name\"=>\"Ada\",\"visits\"=>0];",
+    "task": "如何在访问量字段缺失时返回 5，同时保留 0？",
+    "solution": "使用 $user[\"visits\"] ?? 5，只有缺失或 null 才用备用值。",
+    "labs": [
+      1,
+      3,
+      7
+    ]
+  },
+  "条件与循环": {
+    "concept": "foreach 每轮获取一项，条件可决定是否累计。",
+    "example": "$s=0; foreach([2,-3,5] as $x){ if($x>0) $s+=$x; }",
+    "task": "把条件改成小于零后分别输出多少？",
+    "solution": "原来为 7，修改后为 -3。",
+    "labs": [
+      2,
+      4,
+      6
+    ]
+  },
+  "函数参数类型": {
+    "concept": "类型声明描述期望的参数与返回值。标量转换还与调用文件的严格模式相关。",
+    "example": "function twice(int $n): int { return $n*2; }",
+    "task": "严格模式下传入字符串 \"4\" 能直接使用吗？",
+    "solution": "会触发 TypeError。先验证输入格式再转换为整数。",
+    "labs": [
+      5
+    ]
+  },
+  "表单与输入校验": {
+    "concept": "表单字段可能缺失或格式不正确。整数校验返回的 0 可能是合法结果。",
+    "example": "$n=filter_var($raw,FILTER_VALIDATE_INT);",
+    "task": "如何判断校验失败而不误排 0？",
+    "solution": "使用 $n === false，再按业务需要检查范围。",
+    "labs": [
+      8
+    ]
+  },
+  "类与命名空间": {
+    "concept": "命名空间把同名类分开，use 为当前文件导入名称或设置别名。",
+    "example": "use App\\Model\\User as Member;",
+    "task": "怎样用别名创建无参实例？",
+    "solution": "使用 new Member()，实际引用 App\\Model\\User。"
+  },
+  "异常处理": {
+    "concept": "异常将失败传递给处理层，finally 可放置清理操作。",
+    "example": "try { save(); } catch (DomainException $e) { report($e); }",
+    "task": "其他异常会被这个 catch 处理吗？",
+    "solution": "只有 DomainException 及其子类会匹配，其他异常继续传播。"
+  },
+  "Composer": {
+    "concept": "Composer 管理依赖与自动加载，锁文件固定应用的解析版本。",
+    "example": "require __DIR__ . \"/vendor/autoload.php\";",
+    "task": "已有 composer.lock，如何按锁文件安装？",
+    "solution": "在可信项目目录执行 composer install，再使用自动加载入口。"
+  },
+  "PDO 参数化查询": {
+    "concept": "PDO 预处理把 SQL 结构与参数值分离。",
+    "example": "$s=$db->prepare(\"SELECT name FROM users WHERE id=:id\");",
+    "task": "给占位符传入编号 7 并取首列。",
+    "solution": "调用 $s->execute([\"id\"=>7])，再读取 $s->fetchColumn()。"
+  },
+  "模板输出转义": {
+    "concept": "在 HTML 文本中输出用户数据时进行对应上下文的转义。不同输出位置有不同规则。",
+    "example": "echo htmlspecialchars($name, ENT_QUOTES, \"UTF-8\");",
+    "task": "名称含小于号时页面如何显示？",
+    "solution": "输出编码后的实体，浏览器按文本显示原字符。此方法不能直接替代脚本上下文的编码。"
+  }
+}

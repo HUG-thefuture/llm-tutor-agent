@@ -1,0 +1,73 @@
+{
+  "常量与变量": {
+    "concept": "let 定义不可重新赋值的绑定，var 允许更新。值类型的属性能否修改也取决于绑定。",
+    "example": "let price=8\nvar qty=2\nqty += 1",
+    "task": "最终总价是多少？为什么 qty 不能用 let？",
+    "solution": "总价为 24，数量需要重新赋值。",
+    "labs": [
+      1
+    ]
+  },
+  "数组与字典": {
+    "concept": "数组按位置读取，字典按键查找，缺失键返回可选值。",
+    "example": "let scores=[\"A\":80]\nlet n=scores[\"B\"] ?? 0",
+    "task": "如何区分分数 0 和不存在的学生？",
+    "solution": "保留原可选值，用 if let 判断能否取出数字。",
+    "labs": [
+      3
+    ]
+  },
+  "控制流": {
+    "concept": "for-in 遍历元素，where 可限定本轮是否进入循环体。",
+    "example": "var s=0\nfor x in [1,2,3] where x>1 { s+=x }",
+    "task": "输出 s 为多少？",
+    "solution": "只加入 2 与 3，得到 5。",
+    "labs": [
+      2,
+      4
+    ]
+  },
+  "可选值与绑定": {
+    "concept": "可选绑定只在存在实际值时进入成功分支。字符串转整数可能失败。",
+    "example": "if let n=Int(\"42\") { print(n+1) }",
+    "task": "换成 \"4a\" 会发生什么？",
+    "solution": "转换得到 nil，跳过输出。可增加 else 显示格式提示。",
+    "labs": [
+      7
+    ]
+  },
+  "结构体与协议": {
+    "concept": "结构体定义值类型，协议声明需要提供的属性或行为。",
+    "example": "protocol Named { var name:String { get } }",
+    "task": "写出符合协议的简单结构体。",
+    "solution": "struct Book: Named { let name:String }，只读属性满足 get 要求。"
+  },
+  "闭包和集合": {
+    "concept": "闭包把操作作为参数传入。filter 决定保留项，reduce 从初值逐项合并。",
+    "example": "[2,3,4].filter { $0%2==0 }.reduce(0,+)",
+    "task": "把初值改成 10，结果如何变化？",
+    "solution": "原来是 6，改后是 16。入选项不变。",
+    "labs": [
+      6,
+      8
+    ]
+  },
+  "Codable": {
+    "concept": "Codable 同时支持编码与解码。键名和类型要与数据匹配。",
+    "example": "struct Item: Codable { let count:Int }",
+    "task": "JSON 给出字符串 \"3\" 时会自动变为 Int 吗？",
+    "solution": "默认解码不会。应统一字段类型或显式编写转换逻辑。"
+  },
+  "异步任务": {
+    "concept": "async 声明可暂停函数，await 标记等待点。async let 可以让独立操作并发开展。",
+    "example": "async let a=loadA()\nasync let b=loadB()\nlet pair=await (a,b)",
+    "task": "若 loadB 依赖 a，应如何改写？",
+    "solution": "先等待 loadA 的结果，再将它传入 loadB。"
+  },
+  "SwiftUI 状态": {
+    "concept": "SwiftUI 中 State 保存视图拥有的局部状态，Binding 让子视图修改上层的同一份状态。",
+    "example": "@State private var done=false",
+    "task": "开关需要读写 done，应传 done 还是 $done？",
+    "solution": "传 $done 作为绑定，避免在子视图复制独立状态。"
+  }
+}

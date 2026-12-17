@@ -1,0 +1,192 @@
+{
+  "浏览器控制台与第一个脚本": {
+    "concept": "浏览器控制台立即执行表达式，脚本文件可重复加载。区分程序主动打印的内容和控制台显示的返回值。",
+    "example": "console.log(2 + 3)",
+    "task": "为什么看到 5 后还可能看到 undefined？",
+    "solution": "5 是日志，undefined 是 log 的返回值。"
+  },
+  "变量与类型(LET/CONST)": {
+    "concept": "let 允许重新赋值，const 固定绑定。对象本身仍可以修改。",
+    "example": "const user = {score: 1};\nuser.score++;",
+    "task": "再执行 user = {} 有何结果？",
+    "solution": "属性可改成 2，但更换绑定会抛出 TypeError。",
+    "labs": [
+      1
+    ]
+  },
+  "运算符与条件循环": {
+    "concept": "严格相等不会隐式转换类型，循环中的过滤条件要考虑输入类型。",
+    "example": "for (const x of [0, \"0\", 1]) if (x !== 0) console.log(x);",
+    "task": "哪些值会输出？",
+    "solution": "字符串 0 和数字 1。只有数字 0 被排除。",
+    "labs": [
+      2,
+      4,
+      8
+    ]
+  },
+  "函数入门": {
+    "concept": "参数接收调用数据，return 将结果交给调用者。箭头函数的表达式体隐式返回。",
+    "example": "const twice = x => { x * 2 };",
+    "task": "为何 twice(4) 得不到 8？",
+    "solution": "花括号形成语句块，需写 return x * 2 或去掉花括号。",
+    "labs": [
+      5
+    ]
+  },
+  "数组与高阶函数(map/filter/reduce)": {
+    "concept": "filter 选取元素，map 逐项变换，reduce 通过累加器合并结果。",
+    "example": "[1,2,3].filter(x=>x>1).map(x=>x*2).reduce((a,b)=>a+b,0)",
+    "task": "列出每步结果。",
+    "solution": "先得到 [2,3]，再得到 [4,6]，最后得到 10。初值 0 也覆盖空数组。",
+    "labs": [
+      3,
+      6,
+      7
+    ]
+  },
+  "对象与解构": {
+    "concept": "对象解构按键取值，冒号可给局部变量换名。默认值只在属性为 undefined 时使用。",
+    "example": "const { score: n = 10 } = {score: 0};",
+    "task": "n 是多少？属性缺失呢？",
+    "solution": "0 会保留。属性缺失时取 10。"
+  },
+  "字符串与模板字面量": {
+    "concept": "模板字面量用反引号包围，插值会先计算表达式再转成文本。",
+    "example": "const n = 3;\nconst text = `合计 ${n * 8} 元`;",
+    "task": "如何让金额显示两位小数？",
+    "solution": "把插值表达式改成 (n * 8).toFixed(2)，显示 24.00。"
+  },
+  "DOM查询与事件处理": {
+    "concept": "querySelector 返回第一个匹配元素。监听器接收函数，事件发生时才调用。",
+    "example": "const b = document.querySelector(\"button\");\nb?.addEventListener(\"click\", () => console.log(\"ok\"));",
+    "task": "按钮不存在时发生什么？",
+    "solution": "查询得到 null，可选链跳过注册。检查脚本运行时 DOM 是否已创建。"
+  },
+  "闭包与this": {
+    "concept": "闭包保留词法环境。普通方法的 this 由调用形式决定，箭头函数沿用外层 this。",
+    "example": "const counter = () => { let n=0; return () => ++n };\nconst f = counter();",
+    "task": "连续调用 f 两次再调用 counter()() 会怎样？",
+    "solution": "依次得到 1、2、1。新的闭包拥有独立的 n。"
+  },
+  "原型与class": {
+    "concept": "class 的普通实例方法放在原型上。实例自身没有属性时会沿原型链查找。",
+    "example": "class A { read(){ return 1 } }\nconst a = new A();",
+    "task": "a.read 与另一个 A 实例的 read 是否为同一函数？",
+    "solution": "是，两个实例默认都从 A.prototype 读取方法。"
+  },
+  "Promise与async/await": {
+    "concept": "async 函数返回 Promise，await 暂停当前异步流程，后续同步代码可先执行。",
+    "example": "async function f(){ await 0; console.log(2) }\nf(); console.log(1);",
+    "task": "预测日志顺序。",
+    "solution": "先 1 后 2。await 后的继续执行排入微任务。"
+  },
+  "错误处理与调试": {
+    "concept": "try/catch 捕获当前流程抛出的错误。调试时保留错误类型和调用栈。",
+    "example": "try { JSON.parse(\"{\") } catch (e) { console.log(e.name) }",
+    "task": "会打印哪个错误类型？",
+    "solution": "SyntaxError。对象文本缺少完整键值和结束符。"
+  },
+  "ES6模块化": {
+    "concept": "模块通过 export 明确公开成员。具名导入使用相同名称，也可显式改名。",
+    "example": "// math.js\nexport const sum = (a,b) => a+b;",
+    "task": "从相邻文件用 add 名字导入。",
+    "solution": "import { sum as add } from \"./math.js\"。浏览器入口脚本要设为模块。"
+  },
+  "npm与工程配置": {
+    "concept": "package.json 描述依赖和脚本，锁文件记录解析后的版本树。",
+    "example": "\"scripts\": { \"test\": \"node --test\" }",
+    "task": "已有匹配锁文件，CI 如何安装并测试？",
+    "solution": "在可信项目中运行 npm ci，再运行 npm test。"
+  },
+  "Fetch与网络请求封装": {
+    "concept": "fetch 返回响应对象，HTTP 错误状态仍可能兑现 Promise。解析正文前先检查状态。",
+    "example": "const r = await fetch(\"/items\");\nif (!r.ok) throw Error(String(r.status));",
+    "task": "请求得到 404 时哪一步报错？",
+    "solution": "示例中的显式 throw 报错。网络连接失败则可能在 await 时直接拒绝。"
+  },
+  "本地存储与状态管理思想": {
+    "concept": "localStorage 存储字符串，结构化状态需序列化。恢复时要处理缺失和损坏的数据。",
+    "example": "localStorage.setItem(\"ids\", JSON.stringify([3,5]));",
+    "task": "如何取回数组并处理没有记录的情况？",
+    "solution": "JSON.parse(localStorage.getItem(\"ids\") ?? \"[]\")，损坏数据另用 try/catch 处理。"
+  },
+  "代码规范与调试工具": {
+    "concept": "断点允许在表达式运行前查看变量类型。先定位第一次偏离预期的赋值。",
+    "example": "const qty = \"2\";\nconsole.log(qty + 1);",
+    "task": "输出为何是 21？",
+    "solution": "qty 是字符串。先检查输入有效性再用 Number(qty) 转成数字。"
+  },
+  "表单校验与交互组件": {
+    "concept": "表单输入通常是文本。先验证，再更新界面和发送请求，服务端也要独立校验。",
+    "example": "<input type=\"number\" min=\"1\" required>",
+    "task": "空值和 0 各触发什么问题？",
+    "solution": "空值违反 required，0 低于 min。可用 checkValidity 检查。"
+  },
+  "SPA路由思想与渲染优化": {
+    "concept": "单页应用把地址映射到视图。程序更新历史和用户前进后退是不同入口。",
+    "example": "history.pushState({}, \"\", \"/books\");",
+    "task": "为何地址改变而内容未变？",
+    "solution": "pushState 不会自动渲染。主动调用渲染函数，并在 popstate 时同步视图。"
+  },
+  "组件化与简单框架概念(React/Vue)": {
+    "concept": "组件按职责拆分界面。共享状态放在共同父级，用属性向下传值，用回调或事件报告修改。",
+    "example": "列表和页头都显示已完成任务数。",
+    "task": "怎样避免两个计数不同步？",
+    "solution": "父级持有任务列表并派生计数，子组件只提交变更事件。"
+  },
+  "XSS防范与安全": {
+    "concept": "展示外部文本时使用文本节点，避免把用户内容当作 HTML 解析。",
+    "example": "title.textContent = post.title;",
+    "task": "标题包含尖括号会怎样？",
+    "solution": "按普通文字显示。需要富文本时另行使用经过维护的净化方案。"
+  },
+  "Node.js基础与文件操作": {
+    "concept": "Node 文件接口提供异步读写。指定编码得到文本，不指定编码通常得到 Buffer。",
+    "example": "import {readFile} from \"node:fs/promises\";\nconst s = await readFile(\"notes.txt\",\"utf8\");",
+    "task": "怎样统计非空行？",
+    "solution": "按换行拆分后 filter(line => line.trim()).length，读取错误在外层捕获。"
+  },
+  "Express路由与中间件": {
+    "concept": "Express 中间件按注册顺序执行，发送响应或调用 next 交给后续处理器。",
+    "example": "app.use((req,res,next)=>{ console.log(req.method); next() });",
+    "task": "删除 next 且没有发送响应会怎样？",
+    "solution": "请求会停在当前中间件，后面的路由收不到请求。"
+  },
+  "REST API设计与错误处理": {
+    "concept": "接口应区分输入无效、资源不存在和服务内部错误，用稳定字段返回可处理的信息。",
+    "example": "GET /items/7 → 数据库无此记录",
+    "task": "如何设计错误响应？",
+    "solution": "返回 404 与明确的错误码，例如 {\"code\":\"ITEM_NOT_FOUND\"}，不泄露内部栈。"
+  },
+  "数据库接入与部署": {
+    "concept": "数据库连接池复用连接，部署配置从运行环境读取。借出的连接要归还。",
+    "example": "const client = await pool.connect();",
+    "task": "查询失败后怎么确保连接被归还？",
+    "solution": "在 finally 中调用 client.release()，事务失败时先按需回滚。"
+  },
+  "复杂度分析": {
+    "concept": "扫描数组一次的工作量随长度线性增长，循环内再遍历全表可能变为平方级。",
+    "example": "xs.map(x => xs.filter(y => y===x).length)",
+    "task": "怎样减少重复扫描？",
+    "solution": "先用 Map 统计频次，再按原顺序查表，通常只需两次线性扫描。"
+  },
+  "数组与哈希": {
+    "concept": "Map 按键查值，适合记录索引或出现次数。注意下标 0 也有效。",
+    "example": "const pos = new Map([[\"a\",0]]);",
+    "task": "为何不能用 if(pos.get(\"a\")) 判断存在？",
+    "solution": "0 会转为假。用 pos.has(\"a\") 判断键是否存在。"
+  },
+  "栈队列与链表": {
+    "concept": "栈后进先出，队列先进先出。链表可通过节点引用连接元素。",
+    "example": "依次加入 A、B、C，再移除一项。",
+    "task": "栈与队列分别移除谁？",
+    "solution": "栈移除 C，队列移除 A。链式队列保留头尾引用便于两端操作。"
+  },
+  "递归与树": {
+    "concept": "树递归把每个子节点当作一棵新树。空子树返回零，避免继续访问属性。",
+    "example": "const size = n => n ? 1+size(n.left)+size(n.right) : 0;",
+    "task": "根有一个左孩子、没有其他节点，结果是多少？",
+    "solution": "左子树返回 1，右子树返回 0，合计 2。"
+  }
+}

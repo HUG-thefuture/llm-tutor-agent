@@ -33,6 +33,23 @@ def all_tracks(base):
     return [d for d in base if d['name'] not in extra_names] + additions
 
 
+def validate_topics(tracks, guides):
+    by_name = {track["name"]: track for track in tracks}
+    for guide in guides:
+        name = guide["name"]
+        route = by_name[name]
+        expected = [title for stage in route["stages"].values() for title in stage]
+        if expected != list(guide["topics"]):
+            missing = [title for title in expected if title not in guide["topics"]]
+            extra = [title for title in guide["topics"] if title not in expected]
+            raise ValueError(f"{name}: check topic order, missing={missing}, extra={extra}")
+        for title, topic in guide["topics"].items():
+            if not all(topic[k].strip() for k in ("concept", "example", "task", "solution")):
+                raise ValueError(f"{name}: incomplete topic {title}")
+            if any(not 1 <= n <= len(guide["units"]) for n in topic.get("labs", [])):
+                raise ValueError(f"{name}: invalid lab in {title}")
+
+
 def catalog():
     lessons = []
     for lesson in load_lessons().values():
@@ -44,6 +61,9 @@ def catalog():
     explanations = json.loads(LEETCODE_FILE.with_name("guides.json").read_text(encoding="utf8"))
     guides = [{k: v for k, v in d.items() if k != 'path'} for d in languages()]
     build_courses(guides)
+    for guide in guides:
+        source = DATA_DIR / "roadmaps" / (guide["id"] + ".json")
+        guide["topics"] = json.loads(source.read_text(encoding="utf8"))
     return dict(languages=guides, lessons=lessons, problems=[
         {k: p[k] for k in ('id', 'title', 'description', 'signature', 'tags', 'hints',
                            'difficulty', 'match', 'tests', 'followup')} | {'guide': explanations[p['id']]}
@@ -59,6 +79,7 @@ if __name__ == '__main__':
     base = (tracks(args.learn_repo) if args.learn_repo else
             json.loads(path.read_text(encoding='utf8'))['tracks'])
     data['tracks'] = all_tracks(base)
+    validate_topics(data['tracks'], data['languages'])
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n',
                     encoding='utf8', newline='\n')
     print({k: len(v) for k, v in data.items()})

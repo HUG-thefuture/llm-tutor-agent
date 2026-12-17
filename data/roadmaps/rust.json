@@ -1,0 +1,76 @@
+{
+  "Cargo 与变量绑定": {
+    "concept": "Cargo 管理构建与依赖。let 默认不可重新赋值，确实要更新时声明 mut。",
+    "example": "let mut n = 1; n += 2;",
+    "task": "如何运行当前 Cargo 项目？去掉 mut 会怎样？",
+    "solution": "用 cargo run。去掉 mut 后重新赋值不能通过编译。",
+    "labs": [
+      1
+    ]
+  },
+  "表达式与模式匹配": {
+    "concept": "match 是表达式，分支需要覆盖所有可能输入，并产生兼容的结果类型。",
+    "example": "let tag = match n { 0 => \"零\", 1..=9 => \"个位\", _ => \"其他\" };",
+    "task": "9 和 10 各匹配哪一支？",
+    "solution": "9 在闭区间内，10 进入兜底分支。",
+    "labs": [
+      2
+    ]
+  },
+  "函数和元组": {
+    "concept": "元组可以一次返回多个不同位置的结果，调用处可解构。",
+    "example": "fn split(n:u32)->(u32,u32){ (n/60,n%60) }",
+    "task": "如何取得 125 分钟的时分？",
+    "solution": "let (h,m)=split(125)，得到 2 和 5。末尾表达式不加分号。",
+    "labs": [
+      5
+    ]
+  },
+  "所有权与移动": {
+    "concept": "String 拥有堆上的文本。赋值通常转移所有权，原绑定不能继续使用。",
+    "example": "let a = String::from(\"hi\"); let b = a;",
+    "task": "如果确实需要两个独立字符串怎么办？",
+    "solution": "使用 let b = a.clone()。只读取同一文本时更适合借用。"
+  },
+  "引用与借用": {
+    "concept": "共享引用允许读取，可变引用允许写入。对同一数据活跃的可变借用必须独占。",
+    "example": "fn length(s: &str)->usize { s.len() }",
+    "task": "传入 String 又想保留所有权，如何调用？",
+    "solution": "length(&text) 借用文本，调用后 text 仍可使用。"
+  },
+  "切片与字符串": {
+    "concept": "字符串切片引用原有 UTF-8 数据，范围按字节计算，边界必须落在字符分界处。",
+    "example": "let s = \"中文\";",
+    "task": "为什么不能取 &s[0..1]？",
+    "solution": "首个汉字占三个 UTF-8 字节。可用 s.get(0..3) 安全检查边界。",
+    "labs": [
+      3
+    ]
+  },
+  "枚举与 Result": {
+    "concept": "Result 枚举有 Ok 与 Err 两种情况，问号可在兼容的返回类型中传播错误。",
+    "example": "let n = \"abc\".parse::<i32>();",
+    "task": "结果是哪种分支？怎样避免直接解包？",
+    "solution": "解析失败，返回 Err。使用 match 分别处理成功与失败。",
+    "labs": [
+      7
+    ]
+  },
+  "迭代器与闭包": {
+    "concept": "迭代器按需要生成数据，闭包描述逐项操作，sum 等消费操作触发计算。",
+    "example": "let s:i32=(1..5).map(|x|x*x).sum();",
+    "task": "为何不包含 25？",
+    "solution": "1..5 排除终点，平方和为 1+4+9+16=30。",
+    "labs": [
+      4,
+      6,
+      8
+    ]
+  },
+  "模块与单元测试": {
+    "concept": "mod 组织模块，测试可放在带 cfg(test) 的子模块中。",
+    "example": "#[test]\nfn edge(){ assert_eq!(super::twice(2),4); }",
+    "task": "super 指向哪里？怎样运行测试？",
+    "solution": "指向父模块，在包目录执行 cargo test。"
+  }
+}

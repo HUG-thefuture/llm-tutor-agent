@@ -1,0 +1,74 @@
+{
+  "变量与格式化输出": {
+    "concept": "printf 的格式要与实参类型对应。%d 用于 int，%.2f 把浮点数显示为两位小数。",
+    "example": "int n=3; printf(\"%d %.2f\",n,n/2.0);",
+    "task": "两项分别输出什么？若改成 n/2 后再转 double 呢？",
+    "solution": "原来是 3 和 1.50。先做整数除法再转为 double 只剩 1.00。",
+    "labs": [
+      1
+    ]
+  },
+  "条件与循环": {
+    "concept": "for 在每轮前检查条件，循环体可用 if 筛选需要计算的元素。",
+    "example": "int s=0; for(int i=1;i<=4;i++) if(i%2==0) s+=i;",
+    "task": "改成 i<4 后总和如何变化？",
+    "solution": "由 6 变成 2，最后一轮不再处理 4。",
+    "labs": [
+      2,
+      4,
+      6,
+      8
+    ]
+  },
+  "数组下标": {
+    "concept": "数组首元素下标为 0。C 的下标运算不会替程序验证有效范围。",
+    "example": "int a[]={5,8,9};",
+    "task": "如何在当前作用域计算元素个数，最后一个下标是多少？",
+    "solution": "sizeof a / sizeof a[0] 得到 3，最后下标为 2。传入函数后需另外提供长度。",
+    "labs": [
+      3
+    ]
+  },
+  "函数传参": {
+    "concept": "C 函数按值传参，传递地址的副本可以让函数通过指针修改原对象。",
+    "example": "void bump(int *p){ ++*p; }\nint x=7; bump(&x);",
+    "task": "调用后 x 为多少？",
+    "solution": "解引用访问 x 所在位置，结果为 8。调用时要提供有效地址。",
+    "labs": [
+      5
+    ]
+  },
+  "指针与字符串": {
+    "concept": "C 字符串以空字符结束。字符数组的容量包含终止位置，strlen 只计终止符之前的字节。",
+    "example": "char word[]=\"cat\";",
+    "task": "sizeof word 和 strlen(word) 各是多少？",
+    "solution": "分别是 4 和 3。指向它的指针本身不携带数组长度。",
+    "labs": [
+      7
+    ]
+  },
+  "结构体与枚举": {
+    "concept": "枚举为状态命名，结构体将多个字段组合为记录。",
+    "example": "enum State { OPEN, DONE };\nstruct Task { int id; enum State state; };",
+    "task": "声明编号 2 的已完成任务。",
+    "solution": "struct Task t = {2, DONE}，可通过 t.state 读取状态。"
+  },
+  "动态内存与释放": {
+    "concept": "动态分配的存储由程序管理。检查申请结果，明确由谁释放，释放后停止访问。",
+    "example": "int *a = malloc(4 * sizeof *a);",
+    "task": "使用前和使用后分别需要做什么？",
+    "solution": "先检查 a 是否为空，成功后初始化再读取。用完调用 free(a)，避免其他别名继续使用。"
+  },
+  "文件读写": {
+    "concept": "fopen 返回文件指针或空指针。fgets 最多读取缓冲区容量减一的字节并添加终止符。",
+    "example": "char line[80];\nwhile(fgets(line,sizeof line,f)) puts(line);",
+    "task": "为何可能多出空行？",
+    "solution": "fgets 可能保留换行，puts 又追加换行。可用 fputs(line,stdout)，结束后检查错误并关闭文件。"
+  },
+  "编译与链接": {
+    "concept": "编译生成目标文件，链接解析不同文件中的符号。头文件里的声明不能替代函数实现。",
+    "example": "gcc -c main.c util.c",
+    "task": "得到什么文件？怎样生成程序？",
+    "solution": "得到 main.o 和 util.o。继续执行 gcc main.o util.o -o app。"
+  }
+}

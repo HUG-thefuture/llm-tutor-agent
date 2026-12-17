@@ -1,0 +1,71 @@
+{
+  "对象与消息": {
+    "concept": "在 Ruby 中调用方法可以理解为向接收者发送消息。字符串和数字都提供自己的方法。",
+    "example": "\"hi\".upcase.length",
+    "task": "依次参与调用的值是什么？",
+    "solution": "先得到字符串 HI，再在它上面调用 length，结果为 2。",
+    "labs": [
+      1
+    ]
+  },
+  "数组与哈希": {
+    "concept": "数组按下标读取，哈希按键查找。符号键和内容相同的字符串键不是同一个对象类型。",
+    "example": "row = {name: \"Ada\"}",
+    "task": "row[\"name\"] 和 row[:name] 分别是什么？",
+    "solution": "前者默认返回 nil，后者返回 Ada。",
+    "labs": [
+      3
+    ]
+  },
+  "条件与循环": {
+    "concept": "只有 false 和 nil 在条件中为假，数字 0 也为真。循环可配合 next 跳过当前项。",
+    "example": "[0,1,nil].each { |x| puts x if x }",
+    "task": "打印哪些数字？",
+    "solution": "0 和 1 都打印，nil 跳过。",
+    "labs": [
+      2,
+      4,
+      8
+    ]
+  },
+  "代码块与枚举": {
+    "concept": "代码块描述交给方法的操作。select 过滤，map 收集各轮返回值。",
+    "example": "[1,2,3].select(&:odd?).map { |n| n*n }",
+    "task": "结果是什么？",
+    "solution": "先筛出 1 和 3，再得到 [1,9]。",
+    "labs": [
+      6,
+      7
+    ]
+  },
+  "类和模块": {
+    "concept": "class 可定义实例与状态，module 可以作为命名空间或提供可复用行为。",
+    "example": "module Named\n  def label; \"A\"; end\nend",
+    "task": "如何让 Book 实例使用 label 方法？",
+    "solution": "class Book; include Named; end。随后 Book.new.label 返回 A。"
+  },
+  "异常处理": {
+    "concept": "rescue 只处理匹配的异常，ensure 在正常或异常退出时做清理。",
+    "example": "begin\n  Integer(\"abc\")\nrescue ArgumentError\n  nil\nend",
+    "task": "为何比直接转为 0 更能识别错误？",
+    "solution": "无效输入触发 ArgumentError，处理后得到 nil，能与合法的零区分。"
+  },
+  "文件与 CSV": {
+    "concept": "标准库 CSV 理解引号、分隔符与表头，可以逐行处理文件。",
+    "example": "require \"csv\"\nCSV.foreach(\"orders.csv\", headers: true) { |row| puts row[\"id\"] }",
+    "task": "为何不直接按逗号切割？",
+    "solution": "被引号包住的字段本身可能含逗号，简单切割会错列。"
+  },
+  "Gem 与 Bundler": {
+    "concept": "Gem 提供可复用库，Bundler 管理项目依赖并用锁文件保持版本一致。",
+    "example": "Gemfile 中声明测试依赖，Gemfile.lock 已存在。",
+    "task": "怎样用项目指定版本执行测试？",
+    "solution": "先 bundle install，再用 bundle exec 启动相应测试命令。"
+  },
+  "自动化测试": {
+    "concept": "自动化测试明确期望和实际值。空集合是汇总函数容易遗漏的边界。",
+    "example": "assert_equal 30, total([10,20])",
+    "task": "补充空订单与单笔订单的测试。",
+    "solution": "使用 assert_equal 0, total([]) 和 assert_equal 7, total([7])。"
+  }
+}

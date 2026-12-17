@@ -1,0 +1,70 @@
+{
+  "变量与引号": {
+    "concept": "赋值时等号两侧不留空格。展开普通变量时使用双引号能保留单个参数的边界。",
+    "example": "name=\"green tea\"\nprintf '<%s>\\n' \"$name\"",
+    "task": "去掉参数外的引号可能怎样？",
+    "solution": "默认分词下变成 green 和 tea 两个参数，printf 会分两次格式化。",
+    "labs": [
+      1
+    ]
+  },
+  "位置参数": {
+    "concept": "脚本的位置参数按顺序接收命令行输入。$# 表示参数数量，\"$@\" 逐个保留原始边界。",
+    "example": "bash demo.sh \"a b\" c",
+    "task": "脚本内的 $1、$2 和 $# 各是多少？",
+    "solution": "第一个参数为 a b，第二个为 c，数量为 2。"
+  },
+  "退出状态": {
+    "concept": "退出状态 0 表示成功，非零表示其他结果。$? 只记录最近命令的状态。",
+    "example": "false\ncode=$?\nprintf '%s\\n' \"$code\"",
+    "task": "若先成功执行一次 echo 再读取 $? 呢？",
+    "solution": "读到的是 echo 的状态 0。应像示例一样立即保存。"
+  },
+  "条件与循环": {
+    "concept": "for 按参数逐个遍历，双括号进行整数判断。",
+    "example": "for x in 0 2 4; do\n  if (( x > 1 )); then echo \"$x\"; fi\ndone",
+    "task": "把条件改成 x >= 0 会多打印什么？",
+    "solution": "原来打印 2 和 4，新条件还会打印 0。",
+    "labs": [
+      2,
+      4,
+      6,
+      8
+    ]
+  },
+  "函数与数组": {
+    "concept": "数组可以保存多项，函数用自己的位置参数接收调用值。",
+    "example": "count() { echo \"$#\"; }\nnames=(\"a b\" c)\ncount \"${names[@]}\"",
+    "task": "用带引号的星号展开替换 @ 有什么变化？",
+    "solution": "@ 逐项传入得到 2，带引号的星号把元素合成一个参数，得到 1。",
+    "labs": [
+      3,
+      5,
+      7
+    ]
+  },
+  "管道与重定向": {
+    "concept": "管道把前一个命令的标准输出交给后一个命令。重定向可以单独处理标准错误。",
+    "example": "printf 'a\\nb\\n' | wc -l",
+    "task": "得到多少？标准错误会默认传入 wc 吗？",
+    "solution": "统计两个换行得到 2，标准错误不会默认进入普通管道。"
+  },
+  "文本筛选与统计": {
+    "concept": "grep 按模式筛选行，锚点限定匹配位置，统计时要分清行数与出现次数。",
+    "example": "printf 'OK\\nERR one\\nXERR\\n' | grep -c '^ERR'",
+    "task": "去掉行首锚点后结果怎样？",
+    "solution": "由 1 变为 2，因为 XERR 也包含目标文本。"
+  },
+  "异常退出处理": {
+    "concept": "管道通常采用最后一项的状态。pipefail 能让前面命令的失败反映在整个管道状态里。",
+    "example": "false | true",
+    "task": "开启 set -o pipefail 前后状态有何变化？",
+    "solution": "默认状态为 0，开启后为非零。关键步骤仍应明确检查并报告错误。"
+  },
+  "脚本参数解析": {
+    "concept": "getopts 按选项说明解析短参数。选项字母后的冒号表示该选项需要值。",
+    "example": "while getopts \"n:v\" opt; do echo \"$opt $OPTARG\"; done",
+    "task": "输入 -n 3 -v 时哪项携带值？",
+    "solution": "n 的值为 3，v 是开关。循环后可用 OPTIND 定位剩余参数。"
+  }
+}

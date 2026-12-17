@@ -1,0 +1,196 @@
+{
+  "环境搭建与第一个程序": {
+    "concept": "解释器把源文件里的语句按顺序执行。用同一个解释器检查版本、运行脚本和安装依赖，避免终端与编辑器选中不同环境。",
+    "example": "# hello.py\nimport sys\nprint(sys.executable)\nprint(\"你好，Python\")",
+    "task": "终端能导入包，编辑器却报错，先比较什么？",
+    "solution": "分别打印 sys.executable。把编辑器切换到相同路径，再用该解释器的 -m pip 检查包。"
+  },
+  "变量与数据类型": {
+    "concept": "变量名绑定到对象，类型由对象决定。加号用于数字相加，也用于同类字符串拼接。",
+    "example": "x = \"3\"\nprint(x + x)\nprint(int(x) + 3)",
+    "task": "解释两行输出，改成计算小数 3.5 加 3。",
+    "solution": "输出 33 和 6。用 float(\"3.5\") + 3 得到 6.5，int 无法直接解析这个小数字符串。",
+    "labs": [
+      1
+    ]
+  },
+  "输入输出与运算符": {
+    "concept": "input 返回文本。先转换类型再计算，整除 // 和取余 % 可把总量拆成整组与余数。",
+    "example": "n = int(input(\"分钟数：\"))\nprint(n // 60, n % 60)",
+    "task": "输入 135 会打印什么？怎样合并两次运算？",
+    "solution": "输出 2 15。hours, minutes = divmod(n, 60) 一次得到商与余数。"
+  },
+  "条件语句与循环": {
+    "concept": "for 逐项访问，if 根据当前项决定是否更新结果。continue 跳过本轮，break 结束整个循环。",
+    "example": "total = 0\nfor n in [3, -1, 5]:\n    if n < 0: continue\n    total += n",
+    "task": "把 continue 换成 break 后 total 如何变化？",
+    "solution": "原来为 8，换后为 3。遇到负数时循环结束，5 不再参与。",
+    "labs": [
+      2,
+      4,
+      8
+    ]
+  },
+  "列表/字典/集合/元组": {
+    "concept": "列表保留顺序和重复项，集合去重，元组适合表示固定字段，字典按键查值。",
+    "example": "pairs = [(\"甲\", 2), (\"甲\", 4)]\nprint(dict(pairs), len(set(pairs)))",
+    "task": "为什么字典只有一项，集合却有两项？",
+    "solution": "字典按名字覆盖旧值，保留甲对应的 4。集合比较整个元组，两个分数不同。",
+    "labs": [
+      3
+    ]
+  },
+  "函数与参数传递": {
+    "concept": "实参中的对象会绑定到局部形参名。修改共享列表能被调用者看到，重新绑定局部名字则不会替换外部列表。",
+    "example": "def add(xs):\n    xs.append(2)\n    xs = []\na = [1]\nadd(a)",
+    "task": "调用后 a 是什么？如何避免修改原列表？",
+    "solution": "a 是 [1, 2]。可以返回 xs + [2] 创建新列表，并由调用者接收。",
+    "labs": [
+      5
+    ]
+  },
+  "字符串与格式化": {
+    "concept": "字符串不可变。f 字符串可插入表达式，冒号后是格式规则，显示精度不会改动原数值。",
+    "example": "rate = 0.375\nprint(f\"通过率 {rate:.1%}\")",
+    "task": "怎样输出 37.50%？为什么无需乘 100？",
+    "solution": "使用 f\"{rate:.2%}\"。百分比格式已完成缩放，2 表示两位小数。",
+    "labs": [
+      7
+    ]
+  },
+  "文件读写与编码": {
+    "concept": "文本文件需要指定字符编码，with 在退出时关闭文件。写入模式 w 会截断已有内容，a 会追加。",
+    "example": "with open(\"notes.txt\", \"a\", encoding=\"utf-8\") as f:\n    print(\"第一课\", file=f)",
+    "task": "重复运行两次后怎样按行读回？",
+    "solution": "用相同编码以 r 打开并遍历文件。空文件开始会有两行，print 每次附加换行。"
+  },
+  "类与面向对象": {
+    "concept": "类把状态和行为放在一起。实例属性附着在 self 上，避免多个实例共用一个可变列表。",
+    "example": "class Book:\n    def __init__(self):\n        self.pages = []\na, b = Book(), Book()\na.pages.append(1)",
+    "task": "b.pages 的长度是多少？把 pages 放到类体会怎样？",
+    "solution": "现在长度为 0。若在类体只创建一次列表且不再建实例属性，两个实例会共享它。"
+  },
+  "装饰器与闭包": {
+    "concept": "闭包保留外层函数的绑定。装饰器接收函数并返回替代函数，可在调用前后增加行为。",
+    "example": "def twice(fn):\n    def wrapped(x):\n        return fn(fn(x))\n    return wrapped\n@twice\ndef inc(x): return x + 1",
+    "task": "inc(3) 返回多少？wrapped 为什么还能访问 fn？",
+    "solution": "返回 5。wrapped 捕获原 inc，外层调用结束后绑定仍由闭包保留。"
+  },
+  "迭代器与生成器": {
+    "concept": "迭代器保存当前读取位置。带 yield 的生成器函数每次被请求时才继续执行，耗尽后不会自动倒带。",
+    "example": "squares = (x*x for x in range(4))\nprint(next(squares), sum(squares))",
+    "task": "再求一次 sum 会怎样？",
+    "solution": "先取出 0，剩余平方和为 14。再次求和为 0，要重读需重新创建生成器。",
+    "labs": [
+      6
+    ]
+  },
+  "异常处理与调试": {
+    "concept": "只捕获能处理的异常，把可能失败的操作缩小到最小范围。定位错误时先看异常类型与出错行。",
+    "example": "try:\n    n = int(\"3.2\")\nexcept ValueError:\n    n = None",
+    "task": "为什么不能用 0 代替失败标记？",
+    "solution": "合法输入也可能是 0。用 None 区分失败并在计算前显式检查，或提示重输。"
+  },
+  "并发与异步编程": {
+    "concept": "协程在 await 时可交还执行权。多个独立的 I/O 等待可重叠，阻塞调用会拖住同一事件循环。",
+    "example": "import asyncio\nasync def main():\n    await asyncio.gather(asyncio.sleep(1), asyncio.sleep(1))\nasyncio.run(main())",
+    "task": "两次等待总耗时更接近几秒？换成依次 await 呢？",
+    "solution": "并发等待约一秒，依次等待约两秒，均有调度开销。"
+  },
+  "标准库常用模块": {
+    "concept": "标准库提供常用数据结构。Counter 按可哈希元素计数，读不存在的键时返回 0。",
+    "example": "from collections import Counter\nc = Counter(\"banana\")\nprint(c.most_common(1))",
+    "task": "求 a 与 z 出现次数之差。",
+    "solution": "c[\"a\"] - c[\"z\"] 为 3。most_common(1) 返回含一对元素与次数的列表。"
+  },
+  "单元测试与调试": {
+    "concept": "测试应写清输入、操作和可观察结果。先为错误建立能失败的最小用例，再修复实现。",
+    "example": "def passed(n): return n > 60\ndef test_edge():\n    assert passed(60)",
+    "task": "及格线包含 60，修复并补两个相邻用例。",
+    "solution": "将判断改为 n >= 60，再断言 59 不通过、61 通过。三个值一起限定边界。"
+  },
+  "虚拟环境与包管理": {
+    "concept": "虚拟环境把项目依赖隔离开。python -m pip 把安装目标绑定到当前解释器，环境目录本身不适合跨机器复制。",
+    "example": "python -m venv .venv\n# 在编辑器中选择 .venv 后检查\npython -m pip --version",
+    "task": "怎样验证安装路径在项目环境中？",
+    "solution": "对照 pip 输出的安装目录与 sys.executable，二者都应属于当前 .venv。"
+  },
+  "代码规范与重构": {
+    "concept": "重构在保持行为的前提下改善结构。把反复出现的条件提炼为有业务含义的函数，避免规则散落。",
+    "example": "def valid(score):\n    return 0 <= score <= 100\nscores = [s for s in scores if valid(s)]",
+    "task": "为 valid 写四个能保护边界的测试输入。",
+    "solution": "用 -1、0、100、101，结果依次为假、真、真、假。"
+  },
+  "HTTP与REST API概念": {
+    "concept": "HTTP 请求以方法和路径说明对资源的操作。GET 读取资源，POST 常向集合提交新记录。",
+    "example": "GET /posts/7\nPOST /posts",
+    "task": "用什么请求读取文章列表？单篇不存在时如何表达？",
+    "solution": "GET /posts 读取列表。GET /posts/7 找不到时返回 404，空集合则可以返回 200 和空数组。"
+  },
+  "Flask/FastAPI Web开发": {
+    "concept": "Web 框架把请求路径映射到处理函数。FastAPI 可依据类型注解解析路径参数，Flask 可用路由转换器指定类型。",
+    "example": "@app.get(\"/posts/{post_id}\")\ndef read(post_id: int):\n    return {\"id\": post_id}",
+    "task": "在默认 FastAPI 应用中，访问 /posts/abc 会执行函数体吗？",
+    "solution": "不会。路径参数无法解析成整数，框架在调用前返回 422。"
+  },
+  "SQLite与SQLAlchemy数据库": {
+    "concept": "SQLite 是数据库引擎，SQLAlchemy 可以用表达式构造查询。绑定参数把数据与查询结构分开。",
+    "example": "row = conn.execute(\"SELECT title FROM posts WHERE id = ?\", (7,)).fetchone()",
+    "task": "为什么 (7,) 需要逗号？用 SQLAlchemy 怎么表达筛选？",
+    "solution": "单元素元组需要逗号。对表对象可用 select(posts.c.title).where(posts.c.id == 7)。"
+  },
+  "认证部署与安全基础": {
+    "concept": "认证识别调用者，授权检查其是否能操作目标。部署时让配置与源码分离，按请求核验资源归属。",
+    "example": "文章作者为 A，当前用户为 B，B 已成功登录。",
+    "task": "B 可以直接修改 A 的文章吗？应在哪里判断？",
+    "solution": "由服务端根据归属和权限策略判断，登录本身不授予编辑他人文章的权利。"
+  },
+  "HTML/CSS/JS速成(后端视角)": {
+    "concept": "HTML 提供结构，CSS 负责呈现，脚本绑定交互。服务端可以提供数据，也可以直接返回页面。",
+    "example": "<button id=\"more\">加载</button>\n<p id=\"status\"></p>",
+    "task": "点击按钮后把状态改成加载中，分别使用哪两个元素？",
+    "solution": "在 more 上监听 click，给 status 的 textContent 赋值。样式放在 CSS 中。"
+  },
+  "模板渲染与前后端联调": {
+    "concept": "服务端模板在返回前渲染数据，客户端请求在页面加载后取数。联调要核对字段名、响应类型和空值。",
+    "example": "服务端返回 {\"title\":\"笔记\"}，页面读取 data.name。",
+    "task": "标题为什么没显示？如何区分接口问题和渲染问题？",
+    "solution": "先在网络面板确认响应，再统一为 data.title。若模板渲染，检查传入模板的变量名。"
+  },
+  "调用第三方API与CORS": {
+    "concept": "浏览器按源限制脚本读取跨源响应。服务器之间的请求不受浏览器 CORS 检查，仍要处理认证、超时和错误。",
+    "example": "页面在 localhost:3000，接口在 localhost:8000。",
+    "task": "两者是否同源？为何命令行成功却无法在页面读取？",
+    "solution": "端口不同即跨源。检查浏览器的预检和响应头是否允许该页面的源。"
+  },
+  "复杂度分析": {
+    "concept": "复杂度描述输入增长时操作量的变化。依次访问每个元素一次是线性时间，嵌套遍历要看内层执行次数。",
+    "example": "for i in range(n):\n    for j in range(i):\n        visit(i, j)",
+    "task": "总访问次数和时间复杂度是什么？",
+    "solution": "次数为 n(n−1)/2，时间为 O(n²)，内层并非每次都执行 n 次。"
+  },
+  "数组哈希与双指针": {
+    "concept": "哈希表可以保存已见元素。有序数组则能用左右指针依据和的大小每次排除一个端点。",
+    "example": "数组 [1, 3, 6, 9]，寻找和为 9 的两个数。",
+    "task": "先比较首尾，下一步移动哪边？",
+    "solution": "1+9 过大，右移除 9。1+6 太小，左移除 1。最后得到 3 和 6。"
+  },
+  "链表与栈队列": {
+    "concept": "栈后进先出，队列先进先出。链表靠链接连接节点，双端队列可高效操作两端。",
+    "example": "from collections import deque\nq = deque([1, 2, 3])",
+    "task": "先执行 popleft 再执行 pop，剩下什么？",
+    "solution": "先移走队首 1，再移走队尾 3，只剩 2。"
+  },
+  "树与递归": {
+    "concept": "递归遍历把树拆成左右子树，空节点提供终止条件。每次调用应处理更小的子树。",
+    "example": "def size(t):\n    if t is None: return 0\n    return 1 + size(t.left) + size(t.right)",
+    "task": "根节点只有两个叶子时返回多少？怎样改成求高度？",
+    "solution": "节点数为 3。用 1 + max(size(t.left), size(t.right)) 代替求和并将函数改名为 height，递归调用也同步改名。"
+  },
+  "动态规划入门": {
+    "concept": "动态规划先定义状态和初值，再用较小状态构造答案。求走法数量时可按最后一步分类。",
+    "example": "每步走 1 或 2 级。f(0)=1，f(1)=1，f(n)=f(n−1)+f(n−2)。",
+    "task": "走到第 5 级有几种办法？能只保留两个状态吗？",
+    "solution": "依次得到 2、3、5、8。每轮只读前两个值，可用 a, b = b, a+b 更新。"
+  }
+}

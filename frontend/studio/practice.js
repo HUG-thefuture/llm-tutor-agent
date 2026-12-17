@@ -64,3 +64,31 @@ export function bindEditor(editor,onChange) {
     editor.dispatchEvent(new Event("input",{bubbles:true}));
   });
 }
+
+// Keep the original eight lab indices and the original checklist storage keys.
+export function linkRoadmaps(library) {
+  for (const guide of library.languages) {
+    const track=library.tracks.find(t=>t.name===guide.name);
+    track.language=guide;
+    guide.path=[];
+    for(const [stage,titles] of Object.entries(track.stages)){
+      titles.forEach((title,i)=>{
+        const key=track.id+":"+stage+":"+i;
+        guide.path.push({...guide.topics[title],stage,title,key,id:"topic/"+title,
+                         index:guide.units.length+guide.path.length});
+      });
+    }
+  }
+}
+
+export function activeSequence(guide,index) {
+  const first=guide.units.length;
+  return index<first ? {steps:guide.units,offset:0,number:index+1}
+                     : {steps:guide.path,offset:first,number:index-first+1};
+}
+
+export function nextTopic(guide,progress) {
+  const unfinished=guide.path.filter(t=>!progress[t.key]);
+  const saved=progress.topicPositions?.[guide.id];
+  return (unfinished.find(t=>t.index===saved) || unfinished[0] || guide.path[0]).index;
+}

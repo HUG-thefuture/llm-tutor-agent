@@ -1,0 +1,159 @@
+{
+  "数据库概念与SQLite入门": {
+    "concept": "SQLite 把表组织在数据库中。表有列定义和多行记录，SELECT 也能先对常量计算。",
+    "example": "SELECT 2 + 3 AS total;",
+    "task": "结果有几行几列，列名是什么？",
+    "solution": "一行一列，名称 total，值为 5。无需先创建业务表。"
+  },
+  "建表与数据类型": {
+    "concept": "建表时为列选择合适的类型与约束。SQLite 中 INTEGER PRIMARY KEY 可作为记录标识。",
+    "example": "CREATE TABLE student(id INTEGER PRIMARY KEY, name TEXT NOT NULL);",
+    "task": "插入两个 id 都为 1 的学生会怎样？",
+    "solution": "第二次违反主键唯一性，普通 INSERT 失败。姓名列也不能为 NULL。"
+  },
+  "INSERT/SELECT基础": {
+    "concept": "INSERT 指定目标列和值，SELECT 选择所需字段。显式列名能避免误解列的顺序。",
+    "example": "INSERT INTO student(id,name) VALUES(1,'Ada');",
+    "task": "怎样只读取编号 1 的姓名？",
+    "solution": "SELECT name FROM student WHERE id=1，结果为 Ada。",
+    "labs": [
+      1
+    ]
+  },
+  "WHERE条件过滤": {
+    "concept": "WHERE 只保留条件为真的行。NULL 表示缺失，和常量比较不会得到真。",
+    "example": "scores 含 50、60、NULL、80 四行。",
+    "task": "WHERE x >= 60 保留哪些？如何单独查询缺失项？",
+    "solution": "保留 60 和 80，缺失项用 WHERE x IS NULL。",
+    "labs": [
+      4,
+      6
+    ]
+  },
+  "ORDER BY与LIMIT": {
+    "concept": "ORDER BY 可用多个键消除并列的不确定性。LIMIT 限制排序后的返回数量。",
+    "example": "SELECT id FROM scores ORDER BY x DESC, id ASC LIMIT 2;",
+    "task": "三人同为最高分，编号 7、3、5，返回谁？",
+    "solution": "同分时按编号升序取前两个，得到 3、5。",
+    "labs": [
+      3
+    ]
+  },
+  "聚合函数COUNT/SUM/AVG": {
+    "concept": "COUNT(*) 计行，COUNT(x) 计非空值，SUM 和 AVG 跳过 NULL。",
+    "example": "x 的值为 0、6、NULL。",
+    "task": "依次求 COUNT(*)、COUNT(x)、SUM(x)、AVG(x)。",
+    "solution": "结果为 3、2、6、3。平均值的分母是两个非空值。",
+    "labs": [
+      7
+    ]
+  },
+  "GROUP BY与HAVING": {
+    "concept": "GROUP BY 按键归组，HAVING 使用聚合后的统计值筛选组。",
+    "example": "SELECT team,COUNT(*) FROM scores GROUP BY team HAVING COUNT(*)>=2;",
+    "task": "甲组三行乙组一行，哪些组保留？",
+    "solution": "只有甲组，计数为 3。若仅统计及格者，在分组之前增加 WHERE。",
+    "labs": [
+      5
+    ]
+  },
+  "UPDATE与DELETE": {
+    "concept": "UPDATE 修改匹配行，DELETE 移除匹配行。先用相同条件查询范围，并在练习库事务里验证。",
+    "example": "SELECT * FROM scores WHERE id=7;",
+    "task": "只想修正编号 7 的分数，应该选择哪个操作？",
+    "solution": "选择 UPDATE 并保留 WHERE id=7。执行后检查影响行数和新值，再决定是否提交。"
+  },
+  "多表JOIN": {
+    "concept": "INNER JOIN 只返回匹配组合，LEFT JOIN 还保留左侧没有匹配的记录。",
+    "example": "学生 A 有两单，学生 B 没有订单。",
+    "task": "以学生为左表连接订单，两种连接各返回几行？",
+    "solution": "内连接两行，左连接三行，B 的订单字段为空。"
+  },
+  "子查询": {
+    "concept": "子查询可以先计算比较基准。标量子查询应设计成只返回一个值。",
+    "example": "SELECT x FROM scores WHERE x>(SELECT AVG(x) FROM scores);",
+    "task": "分数为 2、4、9 时返回什么？",
+    "solution": "平均值为 5，只有 9 严格超过它。"
+  },
+  "索引与执行计划": {
+    "concept": "索引可减少需要扫描的行数，也增加写入成本。执行计划能显示实际选择的访问方式。",
+    "example": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE user_id=7;",
+    "task": "频繁按用户筛选时先评估哪列索引？",
+    "solution": "评估 user_id。比较建索引前后的计划与实际耗时，不能保证优化器必然选择索引。"
+  },
+  "事务与ACID": {
+    "concept": "事务把一组修改作为整体提交。原子性控制全部成功或全部回滚，隔离性约束并发可见性。",
+    "example": "转账先扣 A 后加 B，加款步骤失败。",
+    "task": "为什么要将两步放入同一事务？",
+    "solution": "回滚使两笔修改一起取消。一致性还依赖业务约束，持久性要求提交后的结果能够保存。"
+  },
+  "范式化设计": {
+    "concept": "规范化把依赖同一实体的属性放回对应表，减少重复记录和更新异常。",
+    "example": "每一行订单都复制客户当前手机号。",
+    "task": "如何避免更改号码时更新大量订单？",
+    "solution": "建立客户表保存当前号码，订单保存客户标识。需保留历史快照时另行建模。"
+  },
+  "外键与约束": {
+    "concept": "外键约束引用关系。SQLite 连接需要确保已启用外键检查。",
+    "example": "PRAGMA foreign_keys = ON;\n订单的 user_id 引用 users.id。",
+    "task": "若用户 8 不存在，新订单能引用 8 吗？",
+    "solution": "启用约束且立即检查时会失败。应先创建对应用户或纠正输入。"
+  },
+  "Python中操作SQL(sqlite3)": {
+    "concept": "Python 的 sqlite3 游标可以执行参数化查询。fetchone 在没有结果时返回 None。",
+    "example": "row = db.execute(\"SELECT name FROM student WHERE id=?\", (7,)).fetchone()",
+    "task": "怎样避免读取不存在的 row[0]？",
+    "solution": "先检查 row is not None，缺失时返回明确的未找到结果。"
+  },
+  "SQL注入防范": {
+    "concept": "占位符承载数据值，查询结构由程序固定。动态列名应来自受控映射。",
+    "example": "SELECT name FROM users WHERE name = ?",
+    "task": "输入姓名中含单引号时怎样查询？",
+    "solution": "将完整姓名作为绑定参数交给驱动处理，不要拼接到 SQL 文本中。"
+  },
+  "为Web应用设计库表": {
+    "concept": "Web 业务常包含一对多关系。把文章和评论分表，使用外键表达归属。",
+    "example": "一篇文章有多条评论，每条评论属于一篇文章。",
+    "task": "外键放在哪里？",
+    "solution": "放在 comments.post_id，引用 posts.id。按文章读取时评估这个字段的索引。"
+  },
+  "分页查询": {
+    "concept": "分页要有稳定顺序。OFFSET 跳过若干行，游标分页用上次的排序键作为下一页边界。",
+    "example": "按唯一 id 升序，每页 10 条，上一页末尾 id 为 27。",
+    "task": "怎样查询下一页？",
+    "solution": "WHERE id > 27 ORDER BY id LIMIT 10，即使编号不连续也能工作。"
+  },
+  "常用报表SQL": {
+    "concept": "报表先确定每行代表的粒度，再决定连接与聚合。明细连接可能重复订单金额。",
+    "example": "一笔 100 元订单含三条商品明细。",
+    "task": "连接后直接 SUM(订单金额) 有何问题？",
+    "solution": "得到 300。先按订单聚合明细，或直接从订单表按目标粒度统计。",
+    "labs": [
+      8
+    ]
+  },
+  "数据迁移思路": {
+    "concept": "迁移要兼顾旧数据、新约束和回退。先在副本上验证迁移脚本和结果。",
+    "example": "准备给已有订单新增必填状态列。",
+    "task": "如何处理历史行？",
+    "solution": "先提供合法默认值或分阶段回填，检查缺失和行数后再落实非空约束。"
+  },
+  "窗口函数": {
+    "concept": "窗口函数保留明细行，同时在分区内计算统计值。",
+    "example": "SELECT team,x,AVG(x) OVER(PARTITION BY team) FROM scores;",
+    "task": "同一组两人分数为 60 和 80，结果几行？",
+    "solution": "仍为两行，每一行都附带该组均值 70。"
+  },
+  "CTE递归查询": {
+    "concept": "递归公共表表达式由起始行和递推部分组成，递推必须设置停止条件。",
+    "example": "WITH RECURSIVE nums(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM nums WHERE n<4) SELECT SUM(n) FROM nums;",
+    "task": "总和是多少？",
+    "solution": "生成 1 至 4，合计 10。n 为 4 时不再生成后继。"
+  },
+  "性能调优案例": {
+    "concept": "多列索引可同时服务等值过滤和有序读取。优化要结合查询分布与写入代价。",
+    "example": "WHERE user_id=? ORDER BY created_at DESC LIMIT 10",
+    "task": "如何设计候选索引并验证？",
+    "solution": "评估 (user_id, created_at DESC)，比较查询计划是否减少排序，再测代表性数据的耗时。"
+  }
+}

@@ -1,11 +1,13 @@
 import asyncio
 import json
+
+import pytest
 from concurrent.futures import ThreadPoolExecutor
 
 from backend.core import memory
 from backend.core.llm import LLMError
 from backend.tutors.studio import analyze
-from tools.build_studio import DEST, all_tracks, catalog
+from tools.build_studio import DEST, all_tracks, catalog, validate_topics
 
 TEXT = "字典可以保存键值对，按键查找对应的值。"
 NOTE = dict(concept="字典", evidence="字典可以保存键值对")
@@ -48,6 +50,10 @@ def test_public_catalog():
     assert len(tracks) == len({t["name"] for t in tracks}) == 24
     assert tracks == all_tracks(tracks)
     guides = built["languages"]
+    validate_topics(tracks, guides)
+    assert sum(len(d["topics"]) for d in guides) == 269
+    for d in guides:
+        assert len(set(t["task"] for t in d["topics"].values())) == len(d["topics"])
     assert len({d["id"] for d in guides}) == 16
     for d in guides:
         assert d["name"] in {t["name"] for t in tracks}
@@ -67,3 +73,12 @@ def test_public_catalog():
     assert all("reference" not in p for p in built["problems"])
     assert len(built["problems"]) == 22
     assert all(all(p["guide"][k] for k in ("idea", "walk", "cost")) for p in built["problems"])
+
+
+def test_roadmap_rejects_missing_or_reordered_lessons():
+    guide = catalog()["languages"][0]
+    title = next(iter(guide["topics"]))
+    track = {"name": guide["name"], "stages": {"start": list(guide["topics"])}}
+    guide["topics"].pop(title)
+    with pytest.raises(ValueError, match=title):
+        validate_topics([track], [guide])

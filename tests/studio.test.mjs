@@ -59,3 +59,29 @@ test("course reviews preserve legacy scores and reopen the right lesson",()=>{
   const queue=reviewItems(items,{"lang/go":{right:false,time:1},"lang/go/report":{right:false,time:2}});
   assert.deepEqual(queue.map(x=>x.index),[1,2]);
 });
+
+import {linkRoadmaps,activeSequence,nextTopic} from "../frontend/studio/practice.js";
+import {readFileSync} from "node:fs";
+
+test("all roadmap stages use their original progress keys and distinct lesson positions",()=>{
+  const lib=JSON.parse(readFileSync(new URL("../frontend/studio/catalog.json",import.meta.url)));
+  for(const t of lib.tracks) t.id="track:"+t.name;
+  linkRoadmaps(lib);
+  assert.equal(lib.tracks.filter(t=>t.language).length,16);
+  for(const track of lib.tracks.filter(t=>t.language)){
+    const d=track.language;
+    const expected=Object.entries(track.stages).flatMap(([stage,titles])=>
+      titles.map((title,i)=>[title,track.id+":"+stage+":"+i]));
+    assert.deepEqual(d.path.map(t=>[t.title,t.key]),expected);
+    assert.equal(nextTopic(d,{}),8);
+    assert.equal(nextTopic(d,{[d.path[0].key]:true}),9);
+    const saved={topicPositions:{[d.id]:10}};
+    assert.equal(nextTopic(d,saved),10);
+    assert.equal(activeSequence(d,7).steps,d.units);
+    for(const [i,t] of d.path.entries()){
+      const seq=activeSequence(d,t.index);
+      assert.equal(seq.number,i+1);
+      assert.equal(seq.steps[i],t);
+    }
+  }
+});

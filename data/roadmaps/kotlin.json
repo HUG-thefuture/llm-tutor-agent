@@ -1,0 +1,71 @@
+{
+  "val 与 var": {
+    "concept": "val 固定变量绑定，var 允许重新赋值。val 指向的可变对象仍可修改内容。",
+    "example": "val xs = mutableListOf(1)\nxs.add(2)",
+    "task": "能否再写 xs = mutableListOf(3)？",
+    "solution": "不能。原列表可增加元素，但 val 不允许换成另一份列表。",
+    "labs": [
+      1
+    ]
+  },
+  "字符串模板": {
+    "concept": "字符串模板用美元符号读取变量，复杂表达式需要花括号。",
+    "example": "val n=3\nprintln(\"总价 ${n*8}\")",
+    "task": "如何同时显示数量和总价？",
+    "solution": "使用模板 \"数量 $n，总价 ${n*8}\"，输出数量 3 和总价 24。"
+  },
+  "when 与区间": {
+    "concept": "when 按顺序匹配，双点区间包含两端。作为表达式时需要覆盖输入可能性。",
+    "example": "val s=when(n){ in 60..100 -> \"通过\"; else -> \"其他\" }",
+    "task": "60、100、101 分别得到什么？",
+    "solution": "前两个通过，101 超过上限进入其他。",
+    "labs": [
+      2,
+      8
+    ]
+  },
+  "可空类型": {
+    "concept": "带问号的类型允许 null，安全调用让缺失值继续传递，Elvis 运算提供备用值。",
+    "example": "val n = name?.length ?: -1",
+    "task": "空字符串与 null 分别得到什么？",
+    "solution": "空字符串得到 0，null 得到 -1。",
+    "labs": [
+      7
+    ]
+  },
+  "数据类": {
+    "concept": "数据类根据主构造参数生成比较与复制等方法。copy 允许只替换部分字段。",
+    "example": "data class Bill(val id:Int,val cost:Int)\nval a=Bill(1,8)",
+    "task": "怎样创建金额为 10、编号相同的副本？",
+    "solution": "val b=a.copy(cost=10)。a 保留原金额，copy 是浅复制。"
+  },
+  "集合变换": {
+    "concept": "filter 挑选元素，map 对保留项逐项变换。默认的 it 表示当前元素。",
+    "example": "listOf(1,2,3).filter { it%2==1 }.map { it*10 }",
+    "task": "输出列表是什么？",
+    "solution": "先保留 1 和 3，得到 [10,30]。",
+    "labs": [
+      3,
+      4,
+      6
+    ]
+  },
+  "扩展函数": {
+    "concept": "扩展函数通过接收者类型提供点号调用语法，不会改动原类定义。",
+    "example": "fun Int.isPassing() = this in 60..100",
+    "task": "写出 60 和 105 的调用结果。",
+    "solution": "60.isPassing() 为 true，105.isPassing() 为 false。"
+  },
+  "协程与取消": {
+    "concept": "协程取消是协作式的。长计算需要适时检查取消状态，避免任务离开页面后继续工作。",
+    "example": "while (isActive) { doChunk() }",
+    "task": "如果 doChunk 一次运行很久，如何提高响应性？",
+    "solution": "把工作分成小段，在协程作用域内定期检查状态或调用 ensureActive()。"
+  },
+  "状态管理": {
+    "concept": "界面由状态派生，事件请求修改状态。单一数据来源能避免显示结果和记录分离。",
+    "example": "账单列表更新了，页面合计仍是旧值。",
+    "task": "应把合计独立保存在多个组件吗？",
+    "solution": "由同一份可观察账单列表派生合计，组件通过事件提交变更。"
+  }
+}

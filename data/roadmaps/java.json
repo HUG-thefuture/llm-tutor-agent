@@ -1,0 +1,198 @@
+{
+  "JDK安装与第一个程序": {
+    "concept": "JDK 包含编译器和运行工具。先把源文件编译为字节码，再用类名运行入口。",
+    "example": "public class Main { public static void main(String[] args){ System.out.println(\"Hi\"); } }",
+    "task": "保存为哪个文件？怎样编译运行？",
+    "solution": "保存为 Main.java，运行 javac Main.java，再运行 java Main。"
+  },
+  "变量与基本类型": {
+    "concept": "两个整数相除得到整数商，赋给浮点变量也无法恢复已经丢失的小数。",
+    "example": "double x = 5 / 2;",
+    "task": "如何得到 2.5？",
+    "solution": "写成 5.0 / 2 或 (double)5 / 2，让浮点运算先发生。",
+    "labs": [
+      1
+    ]
+  },
+  "运算符与流程控制": {
+    "concept": "短路与从左到右求值，左边为假时跳过右边。",
+    "example": "if (s != null && s.length() > 0) use(s);",
+    "task": "交换两个判断有何风险？",
+    "solution": "当 s 为 null 时会先访问长度，抛出空指针异常。",
+    "labs": [
+      2,
+      4,
+      6,
+      8
+    ]
+  },
+  "数组与字符串": {
+    "concept": "数组用 length 字段获取长度，字符串使用 length() 方法。",
+    "example": "String[] words = {\"red\", \"blue\"};",
+    "task": "如何得到单词数和第二个单词的长度？",
+    "solution": "words.length 是 2，words[1].length() 是 4。",
+    "labs": [
+      3,
+      7
+    ]
+  },
+  "类与对象基础": {
+    "concept": "类定义实例的字段和行为，new 创建对象，引用变量可以指向同一实例。",
+    "example": "Box a = new Box(); Box b = a; b.n = 7;",
+    "task": "如果 n 是实例字段，a.n 是多少？",
+    "solution": "7。赋值复制了引用，两个变量指向同一对象。"
+  },
+  "方法与封装": {
+    "concept": "封装让类控制状态变化。公开方法可以在修改私有字段前检查约束。",
+    "example": "private int balance;\npublic void deposit(int n){ if(n > 0) balance += n; }",
+    "task": "传入负数后余额如何变化？怎样让调用者知道失败？",
+    "solution": "余额不变。可返回布尔结果或抛出参数异常。",
+    "labs": [
+      5
+    ]
+  },
+  "继承与多态": {
+    "concept": "父类型变量可持有子类对象。被覆盖的实例方法按实际对象类型分派。",
+    "example": "Animal a = new Cat(); a.speak();",
+    "task": "Cat 覆写了 speak，会调用哪个版本？",
+    "solution": "调用 Cat 的实现。使用 @Override 可帮助检查签名。"
+  },
+  "接口与抽象类": {
+    "concept": "接口约定能力，抽象类可提供共用状态和构造逻辑。一个类可以实现多个接口。",
+    "example": "class FileStore extends Store implements Readable, Writable",
+    "task": "哪部分提供共同父类型？",
+    "solution": "Store 是父类，另外两个接口声明读写能力。"
+  },
+  "集合框架 List/Map/Set": {
+    "concept": "List 保留顺序和重复值，Set 去重，Map 按键关联值。",
+    "example": "输入 [\"a\",\"b\",\"a\"]",
+    "task": "保留原始记录、求唯一数、统计次数分别选什么？",
+    "solution": "用 List 保存全部三项，Set 得到两种值，Map 存 a 为 2、b 为 1。"
+  },
+  "泛型": {
+    "concept": "泛型把元素类型带到编译期，读取时通常无需手动转换。",
+    "example": "List<Integer> ids = new ArrayList<>();",
+    "task": "为何不能用 List<int>？",
+    "solution": "泛型参数要求引用类型，使用包装类 Integer，基本值可自动装箱。"
+  },
+  "异常体系": {
+    "concept": "受检异常需捕获或声明。捕获应从更具体的类型开始。",
+    "example": "try { read(); } catch (Exception e) { ... }",
+    "task": "还能在后面补 catch(IOException e) 吗？",
+    "solution": "不能。前面的父类已覆盖该异常，应把具体处理放在前面。"
+  },
+  "IO与try-with-resources": {
+    "concept": "资源实现 AutoCloseable 后可由 try-with-resources 负责关闭。",
+    "example": "try (var in = Files.newBufferedReader(path)) { return in.readLine(); }",
+    "task": "在块内提前返回会泄漏读取器吗？",
+    "solution": "正常返回或异常退出时都会尝试关闭，用多个资源时按声明逆序关闭。"
+  },
+  "多线程与线程安全": {
+    "concept": "共享变量的自增包含读、改、写。多个线程可能读到相同旧值，导致更新丢失。",
+    "example": "count++;",
+    "task": "只加 volatile 是否足够？",
+    "solution": "不足。可用 AtomicInteger.incrementAndGet() 或在共同的锁内完成更新。"
+  },
+  "Lambda与Stream": {
+    "concept": "流的中间操作描述转换，终止操作触发求值。",
+    "example": "List.of(1,2,3).stream().filter(x -> x>1).mapToInt(x -> x*2).sum()",
+    "task": "终止操作是什么？结果多少？",
+    "solution": "sum 是终止操作，保留 2 和 3 后翻倍求和为 10。"
+  },
+  "Maven/Gradle基础": {
+    "concept": "构建工具管理依赖、编译和测试。Maven 采用生命周期，Gradle 组织任务。",
+    "example": "项目含 pom.xml，另一个项目含 build.gradle。",
+    "task": "如何分别执行测试？",
+    "solution": "前者用 mvn test，后者用项目的 Gradle Wrapper 运行 test。"
+  },
+  "JUnit单元测试": {
+    "concept": "JUnit 使用测试方法和断言比较期望与实际结果。",
+    "example": "@Test void edge(){ assertTrue(pass(60)); }",
+    "task": "怎样补充未达及格线的情况？",
+    "solution": "增加 assertFalse(pass(59))，并确保两次测试不依赖共享可变状态。"
+  },
+  "JVM内存与GC概念": {
+    "concept": "垃圾回收关注从根对象是否还能到达对象。集合持续持有引用时，业务不用的对象仍可能存活。",
+    "example": "静态列表不断保存每个请求对象。",
+    "task": "为何显式请求 GC 也未必降内存？",
+    "solution": "列表仍能到达这些对象。需要限制缓存大小并移除过期引用。"
+  },
+  "常见设计模式": {
+    "concept": "策略模式把可替换的算法封装成统一接口，调用方只依赖约定。",
+    "example": "同一个订单分别使用会员折扣和节日折扣。",
+    "task": "哪部分适合抽取为策略？",
+    "solution": "定义计算价格的方法，分别实现折扣规则，由订单服务接收选中的实现。"
+  },
+  "HTTP与REST概念": {
+    "concept": "HTTP 请求方法表达操作意图，路径定位资源。",
+    "example": "GET /students/7",
+    "task": "如果要在集合中创建学生，方法和成功状态如何选？",
+    "solution": "POST /students，创建成功通常返回 201 并提供新资源位置。"
+  },
+  "Spring Boot入门与MVC": {
+    "concept": "Spring MVC 将请求映射到控制器，业务逻辑通常交给服务层。",
+    "example": "@GetMapping(\"/students/{id}\")\nStudent read(@PathVariable long id){ return service.read(id); }",
+    "task": "路径中的 7 在哪里变成数字？",
+    "solution": "框架绑定路径变量时按参数类型转换，方法接收 long。"
+  },
+  "MyBatis/JPA数据库操作": {
+    "concept": "MyBatis 侧重显式 SQL 映射，JPA 以实体和持久化上下文组织数据操作。",
+    "example": "按主键查询 Student，可能没有记录。",
+    "task": "JPA 仓库返回 Optional 时怎样处理缺失？",
+    "solution": "用 orElseThrow 等显式处理空结果，再在接口层映射成 404。"
+  },
+  "事务与参数校验": {
+    "concept": "参数校验拦截无效输入，事务保证多步写入的一致性，两个环节解决不同问题。",
+    "example": "扣减库存成功，保存订单失败。",
+    "task": "怎样避免只扣库存？",
+    "solution": "让两次写入参与同一事务，确保失败触发回滚。数量约束在写入前检查。"
+  },
+  "Thymeleaf模板": {
+    "concept": "Thymeleaf 将模型数据填入 HTML，th:text 会对文本转义。",
+    "example": "<span th:text=\"${student.name}\"></span>",
+    "task": "控制器应向模型添加哪个名字？",
+    "solution": "添加 student 对象，模板再读取它的 name 属性。"
+  },
+  "REST接口设计与跨域": {
+    "concept": "浏览器的源由协议、主机与端口组成。跨源请求要满足服务端设定的允许规则。",
+    "example": "页面使用 5173 端口，接口使用 8080。",
+    "task": "同一主机是否足够？",
+    "solution": "不够，端口不同。开发时可用同源开发代理，或明确允许相应来源。"
+  },
+  "前端页面联调": {
+    "concept": "联调时按请求地址、状态、响应体、页面绑定依次定位。",
+    "example": "接口响应 {\"items\":[{\"id\":1}]}，页面直接遍历整个响应对象。",
+    "task": "应遍历哪里？",
+    "solution": "读取响应中的 items 数组，并处理空数组和失败状态。"
+  },
+  "复杂度分析": {
+    "concept": "两层独立的 n 次循环会执行 n² 次内部操作。",
+    "example": "for(int i=0;i<n;i++) for(int j=0;j<n;j++) visit(i,j);",
+    "task": "规模翻倍，访问次数怎样变化？",
+    "solution": "约为原来的四倍，时间复杂度为 O(n²)。"
+  },
+  "数组与哈希": {
+    "concept": "哈希表能将值关联到出现次数，避免每次再扫描数组。",
+    "example": "freq.merge(x, 1, Integer::sum);",
+    "task": "连续处理 2、3、2 后键 2 的值是多少？",
+    "solution": "首次建立为 1，再遇到时加 1，最终为 2。"
+  },
+  "链表与栈队列": {
+    "concept": "Deque 支持两端操作。栈在同一端进出，队列在不同端进出，链表可用于实现双端结构。",
+    "example": "先 addLast(1) 再 addLast(2)。",
+    "task": "removeFirst 和 removeLast 分别会先得到谁？",
+    "solution": "独立测试时前者得到 1，后者得到 2。"
+  },
+  "树与递归": {
+    "concept": "树高可定义为根到最深叶子的节点数。空树高度为 0。",
+    "example": "height(t) = 1 + max(height(left), height(right))",
+    "task": "左右子树高度为 2 与 4 时根的高度是多少？",
+    "solution": "为 5。递归遇到空引用时先返回 0。"
+  },
+  "动态规划入门": {
+    "concept": "动态规划用已求出的状态消除重复递归。",
+    "example": "dp[0]=1，dp[1]=1，dp[i]=dp[i-1]+dp[i-2]",
+    "task": "求 dp[4] 并说明填表方向。",
+    "solution": "从小到大计算 2、3、5，保证依赖项已存在。"
+  }
+}
