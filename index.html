@@ -7,27 +7,33 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>研习室 · LLM Tutor</title>
-<link rel="stylesheet" href="studio.css?v=1.3">
-<script type="module" src="studio.js?v=1.3"></script>
+<link rel="stylesheet" href="studio.css?v=1.4">
+<script type="module" src="studio.js?v=1.4"></script>
 </head>
 <body>
 <header>
   <strong><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5141d9"/><path d="M9 12l11 5 11-5v16l-11 4-11-4z" fill="none" stroke="white" stroke-width="2"/><path d="M20 17v15M9 7l11 5 11-5" fill="none" stroke="#bffce7" stroke-width="2"/></svg>研习室 <small>LLM TUTOR</small></strong>
-  <button id="import">＋ 整理资料</button>
+  <button disabled id="import">＋ 整理资料</button>
   <a id="edition" href="https://github.com/HUG-thefuture/llm-tutor-agent/releases/latest" rel="noopener noreferrer">下载本地版 ↗</a>
 </header>
 <main>
   <aside>
     <div id="modes" role="group" aria-label="资料类型">
-      <button data-mode="lessons" aria-pressed="true">课程</button>
-      <button data-mode="languages">语言</button>
-      <button data-mode="tracks">路线</button>
-      <button data-mode="problems">算法</button>
+      <button disabled data-mode="lessons" aria-pressed="true">课程</button>
+      <button disabled data-mode="languages">语言</button>
+      <button disabled data-mode="tracks">路线</button>
+      <button disabled data-mode="problems">算法</button>
     </div>
+    <section id="overview" aria-label="练习概览">
+      <div class="row"><small id="score">读取练习进度…</small></div>
+      <progress id="meter" aria-label="已正确预测"></progress>
+      <button id="resume" class="link" hidden></button>
+      <details id="review"><summary id="due">待复习</summary><div id="queue"></div></details>
+    </section>
     <input id="search" type="search" placeholder="搜索标题或知识点" aria-label="搜索标题或知识点">
     <div class="row"><b id="collection">正在读取课程…</b><small id="count"></small></div>
     <nav id="list" aria-label="学习内容"></nav>
-    <button id="clear" class="plain">清除本机进度</button>
+    <button disabled id="clear" class="plain">清除本机进度</button>
   </aside>
   <article>
     <div class="row"><small id="meta"></small><button class="plain" id="export" disabled>导出笔记 ↓</button></div>
