@@ -7,6 +7,8 @@
 
 [打开在线研习室](https://hug-thefuture.github.io/llm-tutor-agent/) · [下载本地版](https://github.com/HUG-thefuture/llm-tutor-agent/releases/latest) · [整合说明与审查记录](docs/STUDIO.md)
 
+**v1.5.0** [开始语言入门课](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python/1)。16 种语言各 8 课，每课有知识讲解、示例推演、易错点、概念自测、输出预测和代码改写。第 8 课用成绩统计项目练习边界检查。网页在当前浏览器保存各课进度和草稿，改写代码请在本机运行。
+
 **v1.4.0** [打开编程练习](https://hug-thefuture.github.io/llm-tutor-agent/#problem/two-sum)，选择「边学边练」同时查看题解和编辑器。预测错误的用例会进入「待复习」，答对后 3 天再提醒。内置草稿保存在当前浏览器，导入资料仅保留在内存。本机版可在原编辑框判题并向导师追问。
 
 **v1.3.0** 新增[语言实验室](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python)。可切换 16 种语言对比同题写法，预测运行结果，再改写代码并核对参考答案。

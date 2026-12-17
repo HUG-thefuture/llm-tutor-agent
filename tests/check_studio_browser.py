@@ -10,6 +10,61 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+
+def course(page):
+    page.click('[data-mode="languages"]')
+    assert page.locator(".syllabus button").count() == 8
+    assert "变量" in page.inner_text("#content h2")
+    for width in (320, 390, 768, 1024, 1280):
+        page.set_viewport_size({"width": width, "height": 840})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    if os.getenv("STUDIO_SCREENSHOT"):
+        page.screenshot(path=os.environ["STUDIO_SCREENSHOT"].replace(".png", "-language.png"))
+    for i, output in enumerate(("40", "1", "8", "10", "18", "14", "edoc", "250"), 1):
+        assert f"第 {i} 课" in page.inner_text("#content h2")
+        assert page.locator(".lesson-demo pre").inner_text()
+        page.click("text=开始本课练习")
+        assert page.locator(".choice").count() == 3
+        if i == 1:
+            page.locator(".choice").nth(1).click()
+            page.wait_for_selector("text=再想一想")
+            page.locator(".choice").first.click()
+            page.wait_for_selector("text=回答正确")
+            page.fill('[aria-label="改写代码"]', "my-first-draft")
+            page.fill('[aria-label="预测输出"]', "0")
+            page.click("text=核对答案")
+            page.click("text=下一课")
+            page.click("#due")
+            page.click("#queue button")
+            assert "变量" in page.inner_text("#content h2")
+            page.reload()
+            assert page.input_value('[aria-label="改写代码"]') == "my-first-draft"
+            assert page.locator('.choice[aria-pressed="true"]').count() == 1
+        else:
+            assert page.input_value('[aria-label="改写代码"]') != "my-first-draft"
+        page.fill('[aria-label="预测输出"]', output)
+        page.click("text=核对答案")
+        assert page.inner_text("#due").endswith("0")
+        assert "回答正确" in page.inner_text("form.answer + p")
+        page.click("text=标记本课完成")
+        assert f"{i} / 8" in page.inner_text(".course-line")
+        if i < 8:
+            page.click("text=下一课")
+    assert "已完成全部入门课" in page.inner_text("footer")
+    page.click("text=继续 · 阶段计划")
+    assert page.locator(".check").count()
+    page.locator("#list button").filter(has_text="SQL").click()
+    assert "查询与表达式" in page.inner_text("#content h2")
+    page.click("text=语法对照")
+    assert page.locator(".sample").count() == 2
+    page.locator("#list button").filter(has_text="Python").first.click()
+    assert "结课项目" in page.inner_text("#content h2")
+    page.click("#clear")
+    page.locator(".unit").first.click()
+    page.click("text=开始本课练习")
+    assert "my-first-draft" not in page.input_value('[aria-label="改写代码"]')
+
+
 def exercise(page, url, local):
     errors, calls = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -19,7 +74,7 @@ def exercise(page, url, local):
     page.goto(url + "#problem/two-sum", timeout=45000)
     page.wait_for_selector(".cases", timeout=30000)
     assert page.inner_text("#count") == "22 / 22"
-    assert "108" in page.inner_text("#score")
+    assert "220" in page.inner_text("#score")
     page.select_option(".cases", "1")
     page.fill('[aria-label="预测输出"]', "[9]")
     page.click("text=核对答案")
@@ -61,6 +116,7 @@ def exercise(page, url, local):
         assert "enumerate" not in page.input_value(".task textarea")
     else:
         assert not page.locator(".coach").count()
+    course(page)
     page.click('[data-mode="lessons"]')
     page.click("text=边学边练")
     page.locator(".work textarea").first.fill("lesson-draft")

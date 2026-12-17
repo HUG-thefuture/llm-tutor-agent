@@ -40,7 +40,7 @@ test("indentation preserves partial lines and does not indent the following row"
 });
 
 test("weak cases are independent, disappear on success and become due after 3 days",()=>{
-  const items=practiceItems({languages:[{id:"go"}],problems:[{id:"x",tests:[{},{}]}]});
+  const items=practiceItems({languages:[{id:"go",units:[{id:"go"}]}],problems:[{id:"x",tests:[{},{}]}]});
   const now=9*86400000;
   const results={
     "lang/go":{time:0,right:true},
@@ -50,4 +50,12 @@ test("weak cases are independent, disappear on success and become due after 3 da
   results["case/x/1"].right=true;
   assert.deepEqual(reviewItems(items,results,now).map(i=>i.key),["lang/go"]);
   assert.equal(reviewItems(items,results,now+3*86400000).length,2);
+});
+
+test("course reviews preserve legacy scores and reopen the right lesson",()=>{
+  const units=[{id:"values"},{id:"go"},{id:"report"}];
+  const items=practiceItems({languages:[{id:"go",units}],problems:[]});
+  assert.deepEqual(items.map(x=>x.key),["lang/go/values","lang/go","lang/go/report"]);
+  const queue=reviewItems(items,{"lang/go":{right:false,time:1},"lang/go/report":{right:false,time:2}});
+  assert.deepEqual(queue.map(x=>x.index),[1,2]);
 });

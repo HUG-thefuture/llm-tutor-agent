@@ -53,6 +53,15 @@ def test_public_catalog():
         assert d["name"] in {t["name"] for t in tracks}
         assert all(d[k] for k in ("example", "explain", "code", "why", "output", "expected", "task", "edit"))
         assert d["output"] != d["expected"]
+        assert len(d["units"]) == len({u["id"] for u in d["units"]}) == 8
+        assert d["units"][6]["id"] == d["id"]
+        assert d["units"][6]["code"] == d["code"]
+        for unit in d["units"]:
+            assert all(unit[key] for key in ("title", "concept", "trace", "pitfall", "question",
+                                            "reason", "why", "task", "hint", "expected"))
+            assert len(set(unit["choices"])) == 3 and 0 <= unit["answer"] < 3
+            assert len({unit[k] for k in ("example", "code", "edit")}) == 3
+            assert unit["value"] != unit["output"] != unit["expected"]
     assert built == catalog()
     assert {e["id"] for e in built["lessons"][1]["exercises"]} == {"py-1", "py-2"}
     assert all("reference" not in p for p in built["problems"])

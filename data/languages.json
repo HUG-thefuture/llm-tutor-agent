@@ -18,7 +18,7 @@
     "output": "edoc",
     "task": "步长改成 2，从第一个字符开始隔一个取一个。",
     "edit": "word[::2]",
-    "expected": "ce"
+    "expected": "cd"
   },
   {
     "id": "javascript",

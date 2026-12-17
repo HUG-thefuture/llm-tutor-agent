@@ -7,6 +7,7 @@ from pathlib import Path
 
 from backend.core.config import DATA_DIR, FRONTEND_DIR, LEETCODE_FILE
 from backend.tutors.curriculum import load_lessons
+from tools.language_courses import build_courses
 
 DEST = FRONTEND_DIR / 'studio'
 REV = 'ed03ed274bb15a28536d2af0a3893d1125e94d28'
@@ -42,6 +43,7 @@ def catalog():
     problems = json.loads(LEETCODE_FILE.read_text(encoding='utf8'))['problems']
     explanations = json.loads(LEETCODE_FILE.with_name("guides.json").read_text(encoding="utf8"))
     guides = [{k: v for k, v in d.items() if k != 'path'} for d in languages()]
+    build_courses(guides)
     return dict(languages=guides, lessons=lessons, problems=[
         {k: p[k] for k in ('id', 'title', 'description', 'signature', 'tags', 'hints',
                            'difficulty', 'match', 'tests', 'followup')} | {'guide': explanations[p['id']]}

@@ -1,8 +1,15 @@
 // Persistent data uses built-in IDs only. Imported material stays in memory.
+export function unitKey(doc,unit) {
+  const base="lang/"+doc.id;
+  return unit.id===doc.id ? base : base+"/"+unit.id;
+}
+
 export function practiceItems(library) {
   const items = [];
   for (const doc of library.languages) {
-    items.push({doc, mode:"languages", index:0, key:"lang/"+doc.id, label:doc.feature});
+    doc.units.forEach((unit,index)=>items.push({
+      doc, mode:"languages", index, key:unitKey(doc,unit), label:unit.title
+    }));
   }
   for (const doc of library.problems) {
     doc.tests.forEach((_, index) => items.push({

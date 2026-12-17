@@ -33,28 +33,33 @@ def check(item):
         if key == "csharp":
             subprocess.run(["dotnet", "new", "console", "--no-restore"], cwd=folder,
                            timeout=60, check=True)
-        for field, expected in [("example", "11"), ("code", item["output"])]:
-            if key == "sql":
-                with sqlite3.connect(":memory:") as db:
-                    value = str(db.execute(item[field]).fetchone()[0])
-            else:
-                filename, *commands = COMMANDS[key]
-                Path(folder, filename).write_text(item[field] + "\n", encoding="utf8")
-                for args in commands:
-                    value = subprocess.check_output(args, cwd=folder, text=True, timeout=120)
-                value = value.strip().splitlines()[-1]
-            if value != expected:
-                raise ValueError(f"{key} {field} expected {expected!r}, got {value!r}")
+        for unit in item["units"]:
+            for field, result in (("example", "value"), ("code", "output"), ("edit", "expected")):
+                verify(folder, key, unit, field, unit[result])
+
+
+def verify(folder, key, unit, field, expected):
+    if key == "sql":
+        with sqlite3.connect(":memory:") as db:
+            value = str(db.execute(unit[field]).fetchone()[0])
+    else:
+        filename, *commands = COMMANDS[key]
+        Path(folder, filename).write_text(unit[field] + "\n", encoding="utf8")
+        for args in commands:
+            value = subprocess.check_output(args, cwd=folder, text=True, timeout=120)
+        value = value.strip().splitlines()[-1]
+    if value != expected:
+        raise ValueError(f"{key} {unit['id']} {field} expected {expected!r}, got {value!r}")
 
 
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "data/languages.json"
-    for guide in json.loads(path.read_text(encoding="utf8")):
+    path = Path(__file__).resolve().parents[1] / "frontend/studio/catalog.json"
+    for guide in json.loads(path.read_text(encoding="utf8"))["languages"]:
         lang = guide["id"]
         if lang != "sql" and not shutil.which(COMMANDS[lang][1][0]):
-            if lang in {"csharp", "rust"}:
+            if "--required" in sys.argv or lang in {"csharp", "rust"}:
                 raise RuntimeError(f"Missing required compiler for {lang}")
             print(f"SKIP {lang} (toolchain unavailable)")
             continue
         check(guide)
-        print(f"PASS {lang}")
+        print(f"PASS {lang} (24 programs)")

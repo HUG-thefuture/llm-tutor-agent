@@ -40,10 +40,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check built-in language examples
-        run: python3 -u tools/check_examples.py
+      - name: Ensure TypeScript and R are available
+        run: |
+          if ! command -v tsc; then npm install -g typescript@5.9.3; fi
+          if ! command -v Rscript; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends r-base-core
+          fi
+      - name: Check worked examples, predictions and solutions
+        run: python3 -u tools/check_examples.py --required

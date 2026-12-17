@@ -1,18 +1,20 @@
-# 研习室 v1.4.0
+# 研习室 v1.5.0
 
 ## 编程助手
 
 - [算法练习](https://hug-thefuture.github.io/llm-tutor-agent/#problem/move-zeroes)保留原有 12 题，并从 learn-agent 的 20 道题中去重接入 10 题。合并时按函数与题意匹配。链表题使用节点适配，移动零检查原数组，LRU 采用 run_lru(capacity, ops) 函数接口。
 - 每道题提供思路、推演和复杂度。「边学边练」同时展示讲义与作答区。Tab 和 Shift+Tab 支持多行缩进，先按 Esc 再按 Tab 可离开编辑器。
-- 92 个算法预测用例和 16 个语言预测练习独立计分。错题立即进入复习列表，答对后移出，3 天后重新出现。手动完成标记、输出预测和本机判题成绩分别记录。
+- 92 个算法预测用例和 128 个语言预测练习独立计分。错题立即进入复习列表，答对后移出，3 天后重新出现。手动完成标记、输出预测和本机判题成绩分别记录。
 - 内置练习草稿和继续位置按本机学员或在线访客存入当前浏览器，不能跨设备同步。共享设备用完请清除本机进度。不要在草稿中填写密钥。
 - 仅本机研习室提供运行 Python 判题和追问。判题使用现有本机进程，追问经确认会把题目、代码前 6000 字和问题交给配置的模型服务。模型可能是云端供应商，对话进入本机学员历史。公网静态站点无代码执行、模型请求或判题接口。
 
 ## 语言实验室
 
-打开[语言页](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python)，左侧选择主语言，右侧选择想对照的语言。桌面并排显示，手机上下排列。进入「动手练习」可先预测输出，再按提示修改示例。页面只校验预测值，改写代码请复制到本机运行。阶段计划与「路线」共享勾选状态。
+打开[语言入门课](https://hug-thefuture.github.io/llm-tutor-agent/#lang/python/1)，左侧切换语言，目录中可直接选择章节。普通课程从变量、条件、序列、循环、函数进入筛选、特色语法和结课项目。[SQL](https://hug-thefuture.github.io/llm-tutor-agent/#lang/sql/1) 单独讲解 SELECT、CASE、排序、行过滤、分组、聚合和空值。第八课要求修正成绩统计并用两组边界数据验收。课程为入门范围，学完后可进入阶段计划继续实战。
 
-语言内容位于 `data/languages.json`，涵盖 Python、JavaScript、TypeScript、Java、C、C++、C#、Go、Rust、Kotlin、Swift、PHP、Ruby、SQL、Bash、R。原有 15 条路线保留，新增 9 条路线。修改示例后执行 `python -m tools.build_studio`。Linux CI 通过 `tools/check_examples.py` 验证已安装工具链的示例输出，日志列出跳过项。
+每课先看讲解、示例与易错点，再进入「动手练习」。概念题提供即时反馈，输出预测参与错题复习，代码改写可展开完整参考解法并在本机核对。用「标记本课完成」进行自评，点击「下一课」继续。第七课沿用旧版语法题草稿和成绩。导出笔记包含当前语言的八课和本机草稿。「语法对照」保留跨语言对照功能。
+
+语言素材位于 \`data/languages.json\`、\`data/language_syntax.json\` 和 \`tools/language_courses.py\`，涵盖 Python、JavaScript、TypeScript、Java、C、C++、C#、Go、Rust、Kotlin、Swift、PHP、Ruby、SQL、Bash、R。修改后执行 \`python -m tools.build_studio\`。Linux CI 用 \`tools/check_examples.py --required\` 对比 128 课的 384 段内置程序和预期输出，缺少工具链时失败。仅在隔离环境运行经过审查的仓库示例。
 
 ## 从资料到练习
 
