@@ -1,4 +1,12 @@
-# 研习室 v1.3.0
+# 研习室 v1.4.0
+
+## 编程助手
+
+- [算法练习](https://hug-thefuture.github.io/llm-tutor-agent/#problem/move-zeroes)保留原有 12 题，并从 learn-agent 的 20 道题中去重接入 10 题。合并时按函数与题意匹配。链表题使用节点适配，移动零检查原数组，LRU 采用 run_lru(capacity, ops) 函数接口。
+- 每道题提供思路、推演和复杂度。「边学边练」同时展示讲义与作答区。Tab 和 Shift+Tab 支持多行缩进，先按 Esc 再按 Tab 可离开编辑器。
+- 92 个算法预测用例和 16 个语言预测练习独立计分。错题立即进入复习列表，答对后移出，3 天后重新出现。手动完成标记、输出预测和本机判题成绩分别记录。
+- 内置练习草稿和继续位置按本机学员或在线访客存入当前浏览器，不能跨设备同步。共享设备用完请清除本机进度。不要在草稿中填写密钥。
+- 仅本机研习室提供运行 Python 判题和追问。判题使用现有本机进程，追问经确认会把题目、代码前 6000 字和问题交给配置的模型服务。模型可能是云端供应商，对话进入本机学员历史。公网静态站点无代码执行、模型请求或判题接口。
 
 ## 语言实验室
 
@@ -11,8 +19,8 @@
 1. 打开[在线版](https://hug-thefuture.github.io/llm-tutor-agent/)，选择「整理资料」。可粘贴原文或选择 UTF-8 文件。一次最多 4 MiB、300 章、800 道导入题。新导入会替换上一批资料。
 2. [CourseAgent](https://github.com/HUG-thefuture/course-agent) 使用 `sections.json` 数组。保留知识点、示例、时间、易错点、拓展与习题，忽略可执行断言。请在原项目先把录音或视频转换为章节。[learn-agent](https://github.com/HUG-thefuture/learn-agent) 使用 `data/practice/*.json`，读取 topic、lang、items 的题干、起始代码和预期输出，忽略本机路径。
 3. Markdown、TXT、SRT、VTT 按标题、段落或时间分组。提纲摘录前 80 段，完整原文在讲义页。缺少习题时从前 8 段生成复述题。相关内容按内置标签匹配。
-4. 在练习页写下思路，展开提示，核对参考答案或预期输出。算法题可逐例提交 JSON 预测值。完成标记是自评，独立于后端判题成绩。导出按钮保存当前章和作答为纯文本。浏览器刷新会丢弃导入资料和草稿。
-5. 本地版从首页「学习工作台」进入。可跳转到原导师课堂或本机判题。点「三位导师协作出题」并确认后，当前讲义前 12000 字经本机服务传给已配置的模型，可能包含云端供应商。请勿提交敏感材料。导入的代码不会自动转交判题。
+4. 在练习页写下思路，展开提示，核对参考答案或预期输出。算法题可逐例提交 JSON 预测值。完成标记是自评，独立于后端判题成绩。导出按钮保存当前章和作答为纯文本。刷新会丢弃导入资料及其草稿。
+5. 本地版从首页「学习工作台」进入。可跳转到原导师课堂，或在算法练习编辑框下方直接判题。点「三位导师协作出题」并确认后，当前讲义前 12000 字经本机服务传给已配置的模型，可能包含云端供应商。请勿提交敏感材料。导入的代码不会自动转交判题。
 
 ## 审查与验证
 
@@ -27,5 +35,5 @@
 ## 维护
 
 - `python -m tools.build_studio` 从内置课程和题库重建目录。路线来自 learn-agent 在 ed03ed2 的 CURRICULUM（MIT，Copyright 2026 HUG-thefuture，见根目录 LICENSE）。刷新路线时指定 `--learn-repo ../learn-agent`，工具只读取固定提交的字面量。CourseAgent 按 c3296ef 的输出格式兼容，无运行时依赖。
-- 运行 `python -m pytest -q`、`node --test tests/studio.test.mjs`（Node 22+），检查 `git diff --exit-code frontend/studio/catalog.json`。本地模型测试使用脚本化响应，实际生成质量取决于模型。
-- GitHub Pages 从 gh-pages 根目录发布。只发布 frontend/studio 的 index.html、studio.css、studio.js、organize.js、catalog.json 和 .nojekyll。不要发布仓库根、配置、上传目录或工作区。回滚时从上个已验证版本重新生成静态分支提交并验证站点。
+- 运行 `python -m pytest -q`、`node --test tests/studio.test.mjs`（Node 22+），检查 `git diff --exit-code frontend/studio/catalog.json`。安装 Chrome 和 Python Playwright 后，运行 `python tests/check_studio_browser.py` 检查本机界面，附加 `--public` 检查公网。追问测试使用脚本化响应，实际生成质量取决于模型。
+- GitHub Pages 从 gh-pages 根目录发布。只发布 frontend/studio 的 index.html、studio.css、studio.js、organize.js、practice.js、catalog.json 和 .nojekyll。不要发布仓库根、配置、上传目录或工作区。回滚时从上个已验证版本重新生成静态分支提交并验证站点。

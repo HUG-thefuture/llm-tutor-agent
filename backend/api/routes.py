@@ -171,7 +171,7 @@ async def lc_run(req: RunReq, request: Request):
     p = st.bank.get(req.problem_id)
     if not p:
         raise HTTPException(404, f"题目不存在: {req.problem_id}")
-    result = judge.run_tests(p, req.code, timeout=st.cfg.leetcode_timeout)
+    result = await asyncio.to_thread(judge.run_tests, p, req.code, timeout=st.cfg.leetcode_timeout)
     result["solved"] = memory.record_attempt(req.learner_id, p["id"], result["verdict"])["solved"]
     return result
 

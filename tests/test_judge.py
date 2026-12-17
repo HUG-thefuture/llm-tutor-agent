@@ -44,3 +44,16 @@ def test_infinite_loop_timeout():
     p = BY_ID["two-sum"]
     r = run_tests(p, "def two_sum(nums, target):\n    while True:\n        pass\n", timeout=3)
     assert r["verdict"] == "timeout"
+
+
+def test_move_zeroes_requires_mutation():
+    problem = BY_ID["move-zeroes"]
+    copy_only = "def move_zeroes(nums):\n    return sorted(nums, key=lambda x: x == 0)"
+    assert run_tests(problem, copy_only)["verdict"] == "wrong"
+    mutate = "def move_zeroes(nums):\n    nums.sort(key=lambda x: x == 0)"
+    assert run_tests(problem, mutate)["verdict"] == "accepted"
+
+
+def test_combined_problem_set_has_unique_ids_and_functions():
+    assert len(BY_ID) == len(PROBLEMS) == len({p["func"] for p in PROBLEMS}) == 22
+    assert all(p["followup"] and p["hints"] for p in PROBLEMS)

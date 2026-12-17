@@ -56,3 +56,5 @@ def test_public_catalog():
     assert built == catalog()
     assert {e["id"] for e in built["lessons"][1]["exercises"]} == {"py-1", "py-2"}
     assert all("reference" not in p for p in built["problems"])
+    assert len(built["problems"]) == 22
+    assert all(all(p["guide"][k] for k in ("idea", "walk", "cost")) for p in built["problems"])

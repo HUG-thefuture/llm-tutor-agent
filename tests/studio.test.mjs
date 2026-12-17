@@ -28,3 +28,26 @@ test("only unordered pairs use sorted comparison",()=>{
   assert.ok(!compare([1,0],[0,1],"exact"));
   assert.ok(!compare("true",true,"exact"));
 });
+
+import {indent,reviewItems,practiceItems} from "../frontend/studio/practice.js";
+
+test("indentation preserves partial lines and does not indent the following row",()=>{
+  assert.deepEqual(indent("abc",1,1,false),{text:"a    bc",start:5,end:5});
+  assert.deepEqual(indent("  abc",4,4,true),{text:"abc",start:2,end:2});
+  const block=indent("a\nb\nc",0,4,false);
+  assert.equal(block.text,"    a\n    b\nc");
+  assert.deepEqual(indent(block.text,block.start,block.end,true),{text:"a\nb\nc",start:0,end:4});
+});
+
+test("weak cases are independent, disappear on success and become due after 3 days",()=>{
+  const items=practiceItems({languages:[{id:"go"}],problems:[{id:"x",tests:[{},{}]}]});
+  const now=9*86400000;
+  const results={
+    "lang/go":{time:0,right:true},
+    "case/x/1":{time:now,right:false}
+  };
+  assert.deepEqual(reviewItems(items,results,now).map(i=>i.key),["case/x/1","lang/go"]);
+  results["case/x/1"].right=true;
+  assert.deepEqual(reviewItems(items,results,now).map(i=>i.key),["lang/go"]);
+  assert.equal(reviewItems(items,results,now+3*86400000).length,2);
+});

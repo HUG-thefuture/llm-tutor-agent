@@ -100,8 +100,12 @@ def build_source(problem: dict, code: str) -> str:
     else:
         harness = harness.replace("__BUILDER__", "            pass")
     ser = problem.get("result_serializer")
-    harness = harness.replace("__SERIALIZER__",
-                              f"            _got = {ser}(_got)" if ser else "            pass")
+    transform = "pass"
+    if problem.get("in_place"):
+        transform = "_got = _args[0]"
+    elif ser:
+        transform = f"_got = {ser}(_got)"
+    harness = harness.replace("__SERIALIZER__", "            " + transform)
     return f"{setup}\n\n{code}\n{harness}"
 
 

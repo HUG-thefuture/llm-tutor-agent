@@ -40,10 +40,11 @@ def catalog():
                             body=lesson.body.split('## 练习')[0].strip(),
                             exercises=[e.to_dict(True) for e in lesson.exercises]))
     problems = json.loads(LEETCODE_FILE.read_text(encoding='utf8'))['problems']
+    explanations = json.loads(LEETCODE_FILE.with_name("guides.json").read_text(encoding="utf8"))
     guides = [{k: v for k, v in d.items() if k != 'path'} for d in languages()]
     return dict(languages=guides, lessons=lessons, problems=[
         {k: p[k] for k in ('id', 'title', 'description', 'signature', 'tags', 'hints',
-                           'difficulty', 'match', 'tests')}
+                           'difficulty', 'match', 'tests', 'followup')} | {'guide': explanations[p['id']]}
         for p in problems])
 
 

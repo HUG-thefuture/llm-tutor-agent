@@ -290,6 +290,715 @@
       ],
       "reference": "def coin_change(coins, amount):\n    INF = amount + 1\n    dp = [0] + [INF] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] <= amount else -1",
       "followup": "对比『零钱兑换 II』（求方案数，组合 vs 排列循环顺序差异）。"
+    },
+    {
+      "id": "valid-anagram",
+      "title": "有效的字母异位词",
+      "difficulty": "easy",
+      "tags": [
+        "字符串",
+        "哈希表"
+      ],
+      "description": "判断两个字符串是否包含完全相同的字符且每个字符出现次数一致。字符顺序不影响结果。",
+      "func": "is_anagram",
+      "signature": "def is_anagram(s, t):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            "anagram",
+            "nagaram"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "rat",
+            "car"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a",
+            "ab"
+          ],
+          "expected": false
+        }
+      ],
+      "hints": [
+        "先排除长度不同的情况。",
+        "对第一个串累加字符次数，再用第二个串逐个抵消。",
+        "如果字符不限于小写英文字母，应当如何保存计数？"
+      ],
+      "reference": "def is_anagram(s, t):\n    from collections import Counter\n    return Counter(s) == Counter(t)",
+      "followup": "如果字符不限于小写英文字母，应当如何保存计数？"
+    },
+    {
+      "id": "contains-duplicate",
+      "title": "存在重复元素",
+      "difficulty": "easy",
+      "tags": [
+        "集合",
+        "数组"
+      ],
+      "description": "数组中是否存在重复元素。",
+      "func": "contains_duplicate",
+      "signature": "def contains_duplicate(nums):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              3,
+              3,
+              4
+            ]
+          ],
+          "expected": true
+        }
+      ],
+      "hints": [
+        "想象一个只记录已见元素的集合。",
+        "发现当前值已经出现时即可返回。",
+        "比较排序和哈希集合的时间与空间开销。"
+      ],
+      "reference": "def contains_duplicate(nums):\n    return len(set(nums)) != len(nums)",
+      "followup": "比较排序和哈希集合的时间与空间开销。"
+    },
+    {
+      "id": "reverse-linked-list",
+      "title": "反转链表",
+      "difficulty": "easy",
+      "tags": [
+        "链表",
+        "指针"
+      ],
+      "description": "用 ListNode(val,next)；反转单链表并返回新头结点。",
+      "func": "reverse_list",
+      "signature": "def reverse_list(head):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "hints": [
+        "先保存当前节点原来的后继。",
+        "每次让当前节点指向前一个节点，再移动两个指针。",
+        "怎样证明新链表没有环？"
+      ],
+      "reference": "def reverse_list(head):\n    prev = None\n    while head:\n        following = head.next\n        head.next = prev\n        prev, head = head, following\n    return prev",
+      "followup": "怎样证明新链表没有环？",
+      "setup": "class ListNode:\n    def __init__(self, v=0, nxt=None):\n        self.val, self.next = v, nxt\n\ndef build_list(arr):\n    head = None\n    for v in reversed(arr):\n        head = ListNode(v, head)\n    return head\n\ndef list_to_array(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out",
+      "arg_builders": [
+        "build_list"
+      ],
+      "result_serializer": "list_to_array"
+    },
+    {
+      "id": "lru-cache",
+      "title": "LRU 缓存",
+      "difficulty": "medium",
+      "tags": [
+        "缓存",
+        "哈希表",
+        "双向链表"
+      ],
+      "description": "实现 run_lru(capacity, ops)，容量为正数。按顺序处理 [\"put\",[键,值]] 和 [\"get\",[键]]。写入返回 null，查询未命中返回 -1。写入或命中都刷新最近使用顺序，超出容量时移除最久未使用的键。返回所有操作的结果数组，Python 中用 None 表示 null。",
+      "func": "run_lru",
+      "signature": "def run_lru(capacity, ops):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            2,
+            [
+              [
+                "put",
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                "put",
+                [
+                  2,
+                  2
+                ]
+              ],
+              [
+                "get",
+                [
+                  1
+                ]
+              ],
+              [
+                "put",
+                [
+                  3,
+                  3
+                ]
+              ],
+              [
+                "get",
+                [
+                  2
+                ]
+              ],
+              [
+                "put",
+                [
+                  4,
+                  4
+                ]
+              ],
+              [
+                "get",
+                [
+                  1
+                ]
+              ],
+              [
+                "get",
+                [
+                  3
+                ]
+              ],
+              [
+                "get",
+                [
+                  4
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            1,
+            null,
+            -1,
+            null,
+            -1,
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            1,
+            [
+              [
+                "put",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "put",
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                "get",
+                [
+                  1
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            3
+          ]
+        },
+        {
+          "args": [
+            1,
+            [
+              [
+                "get",
+                [
+                  4
+                ]
+              ],
+              [
+                "put",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "put",
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                "get",
+                [
+                  1
+                ]
+              ]
+            ]
+          ],
+          "expected": [
+            -1,
+            null,
+            null,
+            -1
+          ]
+        }
+      ],
+      "hints": [
+        "让最近访问的键排在有序字典末尾。",
+        "读取成功或更新已有键都要刷新顺序。",
+        "容量只有 1 且重复写入同一个键时会怎样？"
+      ],
+      "reference": "def run_lru(capacity, ops):\n    from collections import OrderedDict\n    cache = OrderedDict()\n    results = []\n    for op, args in ops:\n        key = args[0]\n        if op == 'put':\n            cache[key] = args[1]\n            cache.move_to_end(key)\n            if len(cache) > capacity:\n                cache.popitem(last=False)\n            results.append(None)\n        else:\n            if key in cache:\n                cache.move_to_end(key)\n            results.append(cache.get(key, -1))\n    return results",
+      "followup": "容量只有 1 且重复写入同一个键时会怎样？"
+    },
+    {
+      "id": "plus-one",
+      "title": "加一",
+      "difficulty": "easy",
+      "tags": [
+        "数组",
+        "进位"
+      ],
+      "description": "非负整数用数组表示（高位在前），对其加一返回新数组。",
+      "func": "plus_one",
+      "signature": "def plus_one(digits):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              9
+            ]
+          ],
+          "expected": [
+            1,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              9,
+              9,
+              9
+            ]
+          ],
+          "expected": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ],
+      "hints": [
+        "从最后一位开始。",
+        "遇到 9 就写 0 并继续向左进位。",
+        "如果最高位也发生进位，结果长度怎么变？"
+      ],
+      "reference": "def plus_one(digits):\n    digits = digits.copy()\n    for i in range(len(digits)-1, -1, -1):\n        if digits[i] < 9:\n            digits[i] += 1\n            return digits\n        digits[i] = 0\n    return [1] + digits",
+      "followup": "如果最高位也发生进位，结果长度怎么变？"
+    },
+    {
+      "id": "roman-to-integer",
+      "title": "罗马数字转整数",
+      "difficulty": "easy",
+      "tags": [
+        "字符串",
+        "映射"
+      ],
+      "description": "给定有效罗马数字，返回对应整数。I、V、X、L、C、D、M 分别为 1、5、10、50、100、500、1000。小值出现在大值左侧时用减法，例如 IV 是 4。",
+      "func": "roman_to_int",
+      "signature": "def roman_to_int(s):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            "III"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "IV"
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            "IX"
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            "LVIII"
+          ],
+          "expected": 58
+        },
+        {
+          "args": [
+            "MCMXCIV"
+          ],
+          "expected": 1994
+        }
+      ],
+      "hints": [
+        "为每个字符建立数值表。",
+        "若当前值小于右侧值就减去当前值。",
+        "用 MCMXCIV 检查多个减法组合。"
+      ],
+      "reference": "def roman_to_int(s):\n    values = dict(zip('IVXLCDM', [1,5,10,50,100,500,1000]))\n    total = 0\n    for i, c in enumerate(s):\n        n = values[c]\n        total += -n if i+1 < len(s) and n < values[s[i+1]] else n\n    return total",
+      "followup": "用 MCMXCIV 检查多个减法组合。"
+    },
+    {
+      "id": "palindrome-number",
+      "title": "回文数",
+      "difficulty": "easy",
+      "tags": [
+        "数学",
+        "回文"
+      ],
+      "description": "判断整数是否为回文数（负数与个位为0的非零数都不是）。",
+      "func": "is_palindrome",
+      "signature": "def is_palindrome(x):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            121
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            -121
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": true
+        }
+      ],
+      "hints": [
+        "负数不能构成回文。",
+        "将数字转为字符串，比较正向和反向。",
+        "如何只反转一半数字就能判断？"
+      ],
+      "reference": "def is_palindrome(x):\n    s = str(x)\n    return s == s[::-1]",
+      "followup": "如何只反转一半数字就能判断？"
+    },
+    {
+      "id": "single-number",
+      "title": "只出现一次的数字",
+      "difficulty": "easy",
+      "tags": [
+        "数组",
+        "位运算"
+      ],
+      "description": "非空数组中除一个元素出现一次外其余均出现两次，找出那个元素（要求 O(n) / O(1) 空间）。",
+      "func": "single_number",
+      "signature": "def single_number(nums):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              2,
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              4,
+              1,
+              2,
+              1,
+              2
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        }
+      ],
+      "hints": [
+        "相同的两个数异或得到 0。",
+        "异或满足结合律和交换律。",
+        "如果每个重复元素出现三次，原方法还成立吗？"
+      ],
+      "reference": "def single_number(nums):\n    value = 0\n    for x in nums:\n        value ^= x\n    return value",
+      "followup": "如果每个重复元素出现三次，原方法还成立吗？"
+    },
+    {
+      "id": "move-zeroes",
+      "title": "移动零",
+      "difficulty": "easy",
+      "tags": [
+        "双指针",
+        "数组"
+      ],
+      "description": "原地把所有 0 移动到数组末尾，保持非零元素的相对顺序。判题器检查传入数组修改后的内容，函数可以不返回值。",
+      "func": "move_zeroes",
+      "signature": "def move_zeroes(nums):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              3,
+              12
+            ]
+          ],
+          "expected": [
+            1,
+            3,
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "hints": [
+        "用一个写入位置记录下一个非零值要去哪里。",
+        "将读到的非零值与写入位置交换。",
+        "怎样验证非零元素的相对顺序始终不变？"
+      ],
+      "reference": "def move_zeroes(nums):\n    write = 0\n    for i, x in enumerate(nums):\n        if x:\n            nums[write], nums[i] = nums[i], nums[write]\n            write += 1\n    return nums",
+      "followup": "怎样验证非零元素的相对顺序始终不变？",
+      "in_place": true
+    },
+    {
+      "id": "search-insert-position",
+      "title": "搜索插入位置",
+      "difficulty": "easy",
+      "tags": [
+        "数组",
+        "二分查找"
+      ],
+      "description": "升序数组中查找目标值，返回下标；不存在则返回按顺序插入的位置（要求 O(log n)）。",
+      "func": "search_insert",
+      "signature": "def search_insert(nums, target):",
+      "match": "exact",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              6
+            ],
+            5
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              6
+            ],
+            2
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              6
+            ],
+            7
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              6
+            ],
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [],
+            1
+          ],
+          "expected": 0
+        }
+      ],
+      "hints": [
+        "查找第一个大于等于目标值的位置。",
+        "维护左闭右开的搜索区间，允许返回数组长度。",
+        "目标值在数组范围之外时，边界如何收缩？"
+      ],
+      "reference": "def search_insert(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo",
+      "followup": "目标值在数组范围之外时，边界如何收缩？"
     }
   ]
 }
