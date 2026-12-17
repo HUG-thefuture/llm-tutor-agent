@@ -1,4 +1,4 @@
-import {unitKey,practiceItems,reviewItems,bindEditor} from "./practice.js?v=1.5";
+import {linkRoadmaps,activeSequence,nextTopic,unitKey,practiceItems,reviewItems,bindEditor} from "./practice.js?v=1.6";
 import {organize, summarize, compare} from "./organize.js";
 
 const $ = id => document.getElementById(id);
@@ -74,7 +74,8 @@ function updateResume(){
   const resume=$("resume");
   resume.hidden=!doc;
   if(doc){
-    resume.textContent="继续 · "+doc.title+(doc.units?" · 第 "+(last.index+1)+" 课":"")+" →";
+    const seq=doc.units && activeSequence(doc,last.index);
+    resume.textContent="继续 · "+doc.title+(seq?" · "+(seq.offset?"路线":"入门")+"第 "+seq.number+" 课":"")+" →";
     resume.onclick=()=>choose(doc,last.mode,true,last.index,last.practice);
   }
 }
@@ -83,6 +84,9 @@ function touch(d,kind,index=0,practice=true) {
   if(d.units){
     progress.positions??={};
     progress.positions[d.id]=index;
+    const group=index<d.units.length?"labPositions":"topicPositions";
+    progress[group]??={};
+    progress[group][d.id]=index;
   }
   progress.resume={mode:kind,id:d.id,index,practice:tab==="边学边练" ? "split" : practice};
   save();
@@ -176,7 +180,7 @@ function localCoach(d,editor,parent) {
 }
 
 function matchesSearch(d,q) {
-  return [d.title,...(d.tags||[]),d.goal,d.focus,d.topic,d.feature,...(d.units||[]).map(u=>u.title)].join(" ").toLowerCase().includes(q);
+  return [d.title,...(d.tags||[]),d.goal,d.focus,d.topic,d.feature,...(d.units||[]).map(u=>u.title),...(d.path||d.language?.path||[]).map(t=>t.title)].join(" ").toLowerCase().includes(q);
 }
 function list() {
   const q = $("search").value.toLowerCase().trim();
@@ -191,7 +195,8 @@ function list() {
     const b = button("", () => choose(d),nav);
     b.setAttribute("aria-current", String(d===current));
     const num = String(library[mode].indexOf(d)+1).padStart(2,"0");
-    const done=d.units ? d.units.every(u=>progress[unitKey(d,u)]) : progress[d.id];
+    const path=d.path||d.language?.path;
+    const done=path ? path.every(t=>progress[t.key]) : progress[d.id];
     el("small",d.imported ? "IN" : done ? "✓" : num,b);
     el("span",d.title,b);
     b.title = d.title;
@@ -199,11 +204,13 @@ function list() {
   if (!matches.length) el("p","没有匹配项，试试更短的关键词。",nav);
   for (const b of $("modes").children) b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
 }
-function choose(doc, kind = mode, scroll = true, index=progress.positions?.[doc.id] ?? 0, practice=false) {
+function choose(doc, kind = mode, scroll = true, index=progress.positions?.[doc.id] ?? (doc.units?nextTopic(doc,progress):0), practice=false) {
   if (kind !== mode || !matchesSearch(doc,$("search").value.trim().toLowerCase())) $("search").value = "";
   const prefix={languages:"lang",problems:"problem",lessons:"lesson",tracks:"track"}[kind];
-  activeCase=Number.isInteger(index) && (doc.units || doc.tests)?.[index] ? index : 0;
-  const route="#"+prefix+"/"+encodeURIComponent(doc.id)+(doc.units?"/"+(activeCase+1):"");
+  const valid=doc.units ? index<doc.units.length+doc.path.length : doc.tests?.[index];
+  activeCase=Number.isInteger(index) && index>=0 && valid ? index : 0;
+  const seq=doc.units && activeSequence(doc,activeCase);
+  const route="#"+prefix+"/"+encodeURIComponent(doc.id)+(seq?(seq.offset?"/topic/":"/")+seq.number:"");
   history.replaceState(null,"",doc.imported ? location.pathname+location.search : route);
   mode = kind;
   current = doc;
@@ -304,20 +311,48 @@ function exercise(ex, i, parent) {
   if (current.followup && !current.hints.includes(current.followup) && tab!=="边学边练") reveal(card,"延伸思考",current.followup);
   if (ex.solution) reveal(card, ex.output ? "预期输出" : ex.recall ? "对照原文" : "参考答案", ex.solution);
 }
+function courseProgress(guide){
+  return guide.path.filter(t=>progress[t.key]).length+" / "+guide.path.length;
+}
+
 function roadmap(d, parent) {
+  const guide = d.language;
   el("p",d.goal,parent);
-  const guide = library.languages.find(x=>x.name===d.name);
-  if (mode==="tracks" && guide) button("查看 "+d.name+" 示例与练习 →",()=>choose(guide,"languages"),parent,"link");
-  for (const [stage,topics] of Object.entries(d.stages)) {
+  if(guide) {
+    const start=nextTopic(guide,progress);
+    const row=el("div",null,parent,"path-intro");
+    el("b","路线课程 · 已完成 "+courseProgress(guide)+" 课",row);
+    button((guide.path.every(t=>progress[t.key])?"复习":"继续学习")+" · "+guide.path[start-guide.units.length].title+" →",
+      ()=>openUnit(guide,start),row,"primary");
+    button("打开 "+guide.name+" 入门 8 课 →",()=>openUnit(guide,0),parent,"link");
+  }
+  let n=0;
+  for(const [stage,topics] of Object.entries(d.stages)) {
     el("h3",stage,parent);
-    topics.forEach((topic,i)=>{
-      const label = el("label",null,parent,"check");
-      const input = el("input",null,label);
-      const key = d.id + ":" + stage + ":" + i;
-      input.type = "checkbox";
-      input.checked = !!progress[key];
-      input.onchange = () => { progress[key] = input.checked; save(); };
-      label.append(topic);
+    topics.forEach((title,i)=>{
+      const lesson=guide?.path[n++];
+      const row=el(lesson?"div":"label",null,parent,lesson?"check path-row":"check");
+      const input=el("input",null,row);
+      const key=lesson?.key ?? d.id+":"+stage+":"+i;
+      input.type="checkbox";
+      input.checked=!!progress[key];
+      input.setAttribute("aria-label","完成 · "+title);
+      input.onchange=()=>{
+        progress[key]=input.checked;
+        save();
+        if(lesson){
+          list();
+          render();
+          document.querySelectorAll(".path-row input")[lesson.index-guide.units.length]?.focus({preventScroll:true});
+        }
+      };
+      if(!lesson){row.append(title);return;}
+      const link=button("",()=>openUnit(guide,lesson.index),row,"path-topic");
+      link.setAttribute("aria-label","学习 "+title);
+      el("small",String(n).padStart(2,"0"),link);
+      el("span",title,link);
+      if(lesson.index===progress.topicPositions?.[guide.id]) link.setAttribute("aria-current","step");
+      button("练习 →",()=>choose(guide,"languages",true,lesson.index,true),row,"link").setAttribute("aria-label","练习 "+title);
     });
   }
   el("h3","实战 · " + d.capstone.name,parent);
@@ -337,16 +372,19 @@ function exampleBlock(lang, parent) {
   el("summary","本机运行方式",run);
   el("code",lang.run,run);
 }
-function copyButton(code,top) {
-  button("复制代码",async e=>{
+function copyButton(code,top,label="复制代码") {
+  button(label,async e=>{
     const b=e.currentTarget;
     try { await navigator.clipboard.writeText(code); b.textContent="已复制"; }
     catch { b.textContent="请手动选中复制"; }
-    setTimeout(()=>b.textContent="复制代码",1800);
+    setTimeout(()=>b.textContent=label,1800);
   },top);
 }
 function openUnit(d, index, complete=false) {
-  if(complete) progress[unitKey(d,d.units[activeCase])]=true;
+  if(complete){
+    const step=d.path[activeCase-d.units.length];
+    progress[step?.key??unitKey(d,d.units[activeCase])]=true;
+  }
   // choose saves both the completed lesson and the new reading position.
   choose(d,"languages",true,index);
 }
@@ -363,13 +401,14 @@ function lessonNavigation(d) {
   bar.hidden=!d.units;
   if(!d.units) return;
   const index=activeCase;
+  const {steps,number}=activeSequence(d,index);
   const prev=button("← 上一课",()=>openUnit(d,index-1),bar,"previous");
-  prev.disabled=index===0;
-  if(!prev.disabled) prev.title=d.units[index-1].title;
+  prev.disabled=number===1;
+  if(!prev.disabled) prev.title=steps[number-2].title;
   const info=el("div",null,bar,"lesson-position");
-  el("b","第 "+(index+1)+" / "+d.units.length+" 课",info);
-  el("span",d.units[index].title,info);
-  const next=d.units[index+1];
+  el("b","第 "+number+" / "+steps.length+" 课",info);
+  el("span",steps[number-1].title,info);
+  const next=steps[number];
   if(next){
     button("下一课 →",()=>openUnit(d,index+1),bar,"next").title=next.title;
   } else if(tab==="阶段计划"){
@@ -470,26 +509,93 @@ function studyUnit(d,box){
     el("pre",u.edit,ref);
     el("p","预期输出 · "+u.expected,ref);
   }
+  unitFooter(d,key,box,practice,false);
+}
+
+function unitFooter(d,key,box,practice,topic){
+  const {steps,offset,number}=activeSequence(d,activeCase);
   const foot=el("footer",null,box,"unit-footer");
-  if(activeCase>0) button("← 上一课",()=>openUnit(d,activeCase-1),foot);
+  if(number>1) button("← 上一课",()=>openUnit(d,activeCase-1),foot);
   if(practice) button(progress[key]?"✓ 本课已完成 · 撤销":"标记本课完成",()=>{
     progress[key]=!progress[key];
     save();
     list();
     render();
   },foot,"primary");
-  const next=d.units[activeCase+1];
+  const next=steps[number];
   if(next){
     const complete=practice && !progress[key];
     const label=complete ? "完成本课并进入下一课 →" : "下一课 · "+next.title+" →";
     button(label,()=>openUnit(d,activeCase+1,complete),foot,"next");
-  }
-  else {
-    const gap=d.units.findIndex(unit=>!progress[unitKey(d,unit)]);
-    if(gap<0) el("b","已完成全部入门课",foot);
-    else if(gap!==activeCase) button("回到未完成的第 "+(gap+1)+" 课",()=>choose(d,"languages",true,gap),foot,"link");
+  } else {
+    const gap=steps.findIndex(step=>!progress[step.key??unitKey(d,step)]);
+    if(gap<0) el("b",topic?"已完成全部路线课":"已完成全部入门课",foot);
+    else if(gap+offset!==activeCase) button("回到未完成的第 "+(gap+1)+" 课",()=>openUnit(d,offset+gap),foot,"link");
     button("继续 · 阶段计划与实战 →",showPlan,foot,"link");
   }
+}
+
+function learningMode(d,box,topic){
+  const bar=el("div",null,box,"learning-mode");
+  const route=button("路线课程 · "+d.path.length,()=>openUnit(d,progress.topicPositions?.[d.id]??nextTopic(d,progress)),bar);
+  const lab=button("入门练习 · "+d.units.length,()=>openUnit(d,progress.labPositions?.[d.id]??0),bar);
+  route.setAttribute("aria-pressed",String(!!topic));
+  lab.setAttribute("aria-pressed",String(!topic));
+}
+
+function studyTopic(d,t,box){
+  const practice=tab==="动手练习";
+  const head=el("div",null,box,"row course-line");
+  const stage=el("select",null,head,"stage-picker");
+  stage.setAttribute("aria-label","选择路线阶段");
+  for(const name of new Set(d.path.map(u=>u.stage))){
+    el("option",name,stage).value=name;
+  }
+  stage.value=t.stage;
+  stage.onchange=()=>openUnit(d,d.path.find(x=>x.stage===stage.value).index);
+  el("small","已完成 "+courseProgress(d)+" 课",head);
+  const grid=el("div",null,box,"syllabus route-units");
+  for(const step of d.path.filter(u=>u.stage===t.stage)){
+    const b=button("",()=>openUnit(d,step.index),grid,"unit");
+    b.setAttribute("aria-current",step===t?"step":"false");
+    el("small",progress[step.key]?"✓":String(step.index-d.units.length+1).padStart(2,"0"),b);
+    el("span",step.title,b);
+  }
+  el("h2","第 "+(activeCase-d.units.length+1)+" 课 · "+t.title,box);
+  el("p",t.concept,box);
+  const demo=el("section",null,box,"sample lesson-demo topic-demo");
+  const line=el("div",null,demo,"row");
+  el("b",d.name+" · 示例 / 情境",line);
+  copyButton(t.example,line,"复制示例");
+  el("pre",t.example,demo);
+  if(!practice){
+    el("h3","想一想",box);
+    el("p",t.task,box);
+    button("开始本课练习 →",()=>choose(d,"languages",true,t.index,true),box,"primary");
+  } else {
+    el("h3","本课练习",box);
+    el("p",t.task,box);
+    const editor=el("textarea",null,box);
+    editor.rows=5;
+    editor.setAttribute("aria-label","路线练习作答");
+    editor.placeholder="写下推演过程、代码或答案…";
+    editor.spellcheck=false;
+    setupEditor(editor,t,d,"",box);
+    el("p","对照参考解答自评。此处不会运行代码。",box,"fine");
+    const ref=el("details",null,box);
+    el("summary","查看参考解答",ref);
+    el("p",t.solution,ref);
+  }
+  if(t.labs?.length){
+    const labs=el("details",null,box);
+    el("summary","配套入门练习 · "+t.labs.length,labs);
+    for(const n of t.labs){
+      button(n+" · "+d.units[n-1].title+" →",()=>{
+        choose(d,"languages",true,n-1,true);
+      },labs,"link");
+    }
+  }
+  unitFooter(d,t.key,box,practice,true);
 }
 
 function languagePanel(d,box) {
@@ -498,7 +604,10 @@ function languagePanel(d,box) {
     return;
   }
   if (tab!=="语法对照") {
-    studyUnit(d,box);
+    const topic=d.path[activeCase-d.units.length];
+    learningMode(d,box,topic);
+    if(topic) studyTopic(d,topic,box);
+    else studyUnit(d,box);
     return;
   }
   const bar=el("div",null,box,"compare-bar");
@@ -582,7 +691,7 @@ function render() {
     exercise(d.extra,d.exercises.length,box);
   }
   const foot = el("footer",null,box);
-  if (!d.imported) button(progress[d.id] ? "✓ 已完成 · 撤销" : "标记完成",()=>{
+  if (!d.imported && !d.language) button(progress[d.id] ? "✓ 已完成 · 撤销" : "标记完成",()=>{
     progress[d.id]=!progress[d.id]; save(); list(); render();
   },foot,"primary");
   if(!d.imported && mode!=="tracks") {
@@ -623,6 +732,9 @@ function download() {
   if (mode==="languages") {
     const route = library.tracks.find(t=>t.name===d.name);
     lines.push(d.focus,d.run);
+    for(const t of d.path) lines.push(t.stage+" · "+t.title,t.concept,t.example,t.task,
+      "我的作答",initial(t,d),"参考解答",t.solution);
+    lines.push("入门练习");
     for(const [i,u] of d.units.entries()){
       lines.push("第 "+(i+1)+" 课 · "+u.title,u.concept,u.example,"输出 "+u.value,u.trace,u.pitfall,
         u.question,u.choices.join(" / "),u.choices[u.answer],u.reason,u.code,u.output,u.why,
@@ -648,7 +760,7 @@ function discardImports(){
   imports=[];
 }
 async function start(){
-  const res=await fetch("./catalog.json?v=1.5");
+  const res=await fetch("./catalog.json?v=1.6");
   if(!res.ok) throw Error();
   library=await res.json();
   for(const d of library.languages) {
@@ -664,15 +776,24 @@ async function start(){
   if(progress.resume?.mode==="languages" && !progress.positions){
     progress.resume.index=6;
   }
+  linkRoadmaps(library);
   items=practiceItems(library);
   updateOverview();
   if(local){ $("edition").href="/"; $("edition").textContent="返回学习助手"; }
-  for(const b of $("modes").children) b.onclick=()=>choose(library[b.dataset.mode][0],b.dataset.mode,b.dataset.mode==="languages");
+  for(const b of $("modes").children) b.onclick=()=>{
+    const kind=b.dataset.mode;
+    const linked=kind==="languages" ? current.language :
+      kind==="tracks" && current.units ? library.tracks.find(t=>t.language===current) : null;
+    const doc=linked || (mode===kind ? current : library[kind][0]);
+    const index=linked && doc.units ? progress.topicPositions?.[doc.id]??nextTopic(doc,progress) : undefined;
+    choose(doc,kind,kind==="languages"||!!linked,index);
+  };
   $("search").oninput=list;
   $("clear").onclick=()=>{ if(confirm("清除本档案的完成记录、复习记录和内置练习草稿？")){
     for(const d of [...library.lessons,...library.problems,...library.languages]){
       drafts.delete(d);
       for(const u of d.units||[]) drafts.delete(u);
+      for(const t of d.path||[]) drafts.delete(t);
       for(const ex of d.exercises||[]) drafts.delete(ex);
     }
     progress={};save();updateOverview();list();render();
@@ -700,13 +821,14 @@ async function start(){
 
 function openRoute(){
   const routes={lang:"languages",lesson:"lessons",problem:"problems",track:"tracks"};
-  const [prefix,id,chapter]=location.hash.slice(1).split("/");
+  const [prefix,id,chapter,topicNumber]=location.hash.slice(1).split("/");
   const kind=Object.hasOwn(routes,prefix) ? routes[prefix] : null;
   const target=kind && library[kind].find(d=>encodeURIComponent(d.id)===id);
   if(target) {
     const last=progress.resume;
     const same=last && last.mode===kind && last.id===target.id;
-    const index=target.units && chapter ? Number(chapter)-1 : same ? last.index : undefined;
+    const index=target.units && chapter==="topic" ? target.units.length+Math.max(1,Number(topicNumber)||1)-1 :
+      target.units && chapter ? Number(chapter)-1 : same ? last.index : undefined;
     choose(target,kind,kind==="languages",index,same && index===last.index && last.practice);
   }
   else choose(library.lessons[1],"lessons",false);
