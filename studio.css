@@ -138,3 +138,20 @@ textarea{tab-size:4}
  #tabs{gap:12px}
  #tabs button{font-size:13px;padding:9px 0}
 }
+
+.course-line{margin-bottom:10px}
+.syllabus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.unit,.choice{display:flex;align-items:baseline;gap:8px;text-align:left;line-height:1.5;padding:10px;background:var(--paper);color:var(--ink);border:1px solid transparent;font-size:14px}
+.unit small{font-size:12px}
+.unit[aria-current=step],.choice[aria-pressed=true]{border-color:var(--violet);background:var(--pale);color:var(--violet)}
+.unit[aria-current=step] small{color:inherit}
+.syllabus+h2{margin:26px 0 10px;line-height:1.5;font-size:22px}
+.lesson-demo{margin-top:18px}
+.lesson-demo pre{min-height:0;border-radius:0;font-size:14px}
+.demo-output{margin:0;padding:8px 16px;background:#def8ef;color:#135847;border-radius:0 0 12px 12px;font-family:Consolas,monospace}
+.caution{border-left:3px solid #edb050;background:#fff7e9;color:#714213;padding:12px 16px;margin:16px 0}
+.choices{display:grid;gap:6px}
+.choices .choice{display:block;padding:11px 14px}
+details+.primary{margin-top:12px}
+@media(max-width:1150px){.syllabus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.unit{font-size:12px;gap:5px;padding:7px 5px}.syllabus+h2{font-size:19px}.syllabus{gap:5px}}
